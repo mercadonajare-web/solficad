@@ -1,0 +1,1904 @@
+/* ==========================================================================
+   SOLFICAD — Dirección de Arte "Editorial Tapatío + Calidez Boutique"
+   ========================================================================== */
+
+:root {
+  --alabaster: #faf7f2;
+  --sand: #f1ece1;
+  --sand-deep: #e8dfd1;
+  --blush-sand: #f8f0e9;
+  --terracotta: #c2704f;
+  --terracotta-deep: #a85a3b;
+  --agave-soft: #e7f0ec;
+  --agave: #567e70;
+  --agave-deep: #3d6255;
+  --ink: #102132;
+  --ink-soft: #263a4f;
+  --ink-slate: #e7edf2;
+  --body: #343d46;
+  --muted: #646c75;
+  --brass: #a68034;
+  --brass-soft: #d6bc82;
+  --paper-sheet: #fffdf9;
+  --rule: rgba(16, 33, 50, 0.14);
+  --rule-strong: rgba(16, 33, 50, 0.24);
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-hand: 'Caveat', cursive;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--body);
+  background: var(--alabaster);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+  overflow-x: clip;
+}
+
+/* Grano sutil de papel algodón */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+section[id],
+[id] {
+  scroll-margin-top: 100px;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  color: var(--ink);
+  margin: 0;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0 0 1.05rem;
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+.wrap {
+  width: min(1220px, 90%);
+  margin-inline: auto;
+}
+
+.eyebrow-caps {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--terracotta-deep);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Botones Editoriales Rectangulares
+   ========================================================================== */
+.btn-ed {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.92rem 1.75rem;
+  border-radius: 3px;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.16s ease;
+}
+
+.btn-ed:hover {
+  transform: translateY(-1px);
+}
+
+.btn-terracotta {
+  background: var(--terracotta);
+  color: #fffdf9;
+}
+
+.btn-terracotta:hover {
+  background: var(--terracotta-deep);
+}
+
+.btn-agave {
+  background: var(--agave);
+  color: #fffdf9;
+}
+
+.btn-agave:hover {
+  background: var(--agave-deep);
+}
+
+.btn-ink {
+  background: var(--ink);
+  color: #fffdf9;
+}
+
+.btn-ink:hover {
+  background: var(--ink-soft);
+}
+
+.btn-outline-ed {
+  background: transparent;
+  border-color: var(--rule-strong);
+  color: var(--ink);
+}
+
+.btn-outline-ed:hover {
+  border-color: var(--ink);
+  background: rgba(16, 33, 50, 0.04);
+}
+
+.link-ed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule-strong);
+  padding-bottom: 3px;
+  transition: color 0.18s, border-color 0.18s;
+}
+
+.link-ed:hover {
+  color: var(--terracotta-deep);
+  border-color: var(--terracotta);
+}
+
+/* ==========================================================================
+   1. Franja Superior de Imprenta + Masthead Editorial Dividido
+   ========================================================================== */
+.press-strip {
+  background: var(--sand);
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.69rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding: 0.45rem 0;
+}
+
+.press-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.press-contact {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.press-contact a {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.15s;
+}
+
+.press-contact a:hover {
+  color: var(--terracotta-deep);
+}
+
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  background: rgba(250, 247, 242, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.masthead-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 78px;
+  gap: 1.5rem;
+}
+
+.mast-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+}
+
+.mast-nav-right {
+  justify-content: flex-end;
+}
+
+.mast-link {
+  text-decoration: none;
+  color: var(--ink-soft);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  position: relative;
+  padding: 0.2rem 0;
+  transition: color 0.16s;
+}
+
+.mast-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 0;
+  height: 1px;
+  background: var(--terracotta);
+  transition: width 0.22s ease;
+}
+
+.mast-link:hover,
+.mast-link.active {
+  color: var(--ink);
+}
+
+.mast-link:hover::after,
+.mast-link.active::after {
+  width: 100%;
+}
+
+.mast-btn {
+  padding: 0.58rem 1.15rem;
+  font-size: 0.7rem;
+}
+
+.mast-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: var(--ink);
+  line-height: 1;
+  gap: 0.2rem;
+}
+
+.mast-crest {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.mast-wordmark {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.mast-sub {
+  font-family: var(--font-sans);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+
+.menu-toggle {
+  display: none;
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  padding: 0.45rem 0.9rem;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.mobile-drawer {
+  display: none;
+  border-top: 1px solid var(--rule);
+  background: var(--alabaster);
+  padding: 1.25rem 5%;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.mobile-drawer.open {
+  display: flex;
+}
+
+.mobile-drawer a {
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  padding: 0.25rem 0;
+}
+
+/* ==========================================================================
+   2. Banda 1: Hero Escultórico con Retrato en Arco y Sello Circular
+   ========================================================================== */
+.hero-editorial {
+  padding: 3.8rem 0 4.8rem;
+  background: var(--alabaster);
+  overflow: visible;
+}
+
+.hero-spread {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 4.5rem;
+  align-items: center;
+}
+
+/* Columna Izquierda: Arco humano + círculo arena + sello circular */
+.hero-portrait-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 1.2rem 1.8rem 2rem 1.8rem;
+  overflow: visible;
+}
+
+.hero-circle-bg {
+  position: absolute;
+  width: 390px;
+  height: 390px;
+  border-radius: 50%;
+  background: var(--sand);
+  left: -30px;
+  bottom: 0;
+  z-index: 0;
+}
+
+.hero-arch-frame {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 4 / 5;
+  border-radius: 230px 230px 12px 12px;
+  overflow: hidden;
+  box-shadow: 0 28px 60px -22px rgba(16, 33, 50, 0.22);
+  border: 1px solid rgba(16, 33, 50, 0.08);
+  background: var(--sand);
+}
+
+.hero-arch-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 64% 20%;
+  display: block;
+}
+
+/* Sello circular editorial giratorio */
+.editorial-seal {
+  position: absolute;
+  right: 0;
+  bottom: 8px;
+  z-index: 3;
+  width: 122px;
+  height: 122px;
+  border-radius: 50%;
+  background: var(--alabaster);
+  border: 1px solid rgba(16, 33, 50, 0.25);
+  box-shadow: 0 12px 28px -10px rgba(16, 33, 50, 0.2);
+  display: grid;
+  place-items: center;
+}
+
+.seal-ring {
+  width: 100%;
+  height: 100%;
+  animation: slowRotate 34s linear infinite;
+}
+
+@keyframes slowRotate {
+  to { transform: rotate(360deg); }
+}
+
+.seal-monogram {
+  position: absolute;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.95rem;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1;
+}
+
+/* Columna Derecha: Tipografía con alma */
+.hero-copy-ed .eyebrow-caps {
+  margin-bottom: 1.35rem;
+}
+
+.hero-copy-ed h1 {
+  font-size: clamp(2.65rem, 4.35vw, 4.05rem);
+  font-weight: 500;
+  line-height: 1.07;
+  color: var(--ink);
+  margin-bottom: 1.6rem;
+}
+
+.rotating-niche {
+  position: relative;
+  display: inline-block;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--terracotta-deep);
+  padding-bottom: 4px;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.rotating-niche::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--brass-soft);
+  border-radius: 2px;
+}
+
+.hero-copy-lead {
+  font-size: 1.04rem;
+  line-height: 1.72;
+  color: var(--body);
+  max-width: 52ch;
+  margin-bottom: 2.15rem;
+}
+
+.hero-ed-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+/* ==========================================================================
+   3. Banda 2: Filete Doble de Imprenta (Alcance Real)
+   ========================================================================== */
+.ledger-rule-band {
+  background: var(--alabaster);
+  border-top: 3px double rgba(16, 33, 50, 0.22);
+  border-bottom: 1px solid var(--rule);
+  padding: 1.35rem 0;
+}
+
+.ledger-rule-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 1.8rem;
+}
+
+.ledger-rule-label {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.08rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.ledger-rule-items {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.05rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.diamond {
+  color: var(--brass);
+  font-size: 0.62rem;
+}
+
+/* ==========================================================================
+   4. Banda 3: Crónica Editorial (#historia)
+   ========================================================================== */
+.story-band {
+  padding: 6.2rem 0;
+  background: var(--alabaster);
+}
+
+.story-spread {
+  display: grid;
+  grid-template-columns: 1.04fr 0.96fr;
+  gap: 4.5rem;
+  align-items: start;
+}
+
+.story-year {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 2.3rem;
+  color: var(--brass);
+  line-height: 1;
+  margin-bottom: 0.85rem;
+}
+
+.story-col h2 {
+  font-size: clamp(2.1rem, 3.3vw, 2.9rem);
+  margin-bottom: 1.8rem;
+}
+
+.dropcap-p::first-letter {
+  float: left;
+  font-family: var(--font-serif);
+  font-size: 4.1rem;
+  line-height: 0.82;
+  padding: 0.1rem 0.55rem 0 0;
+  color: var(--terracotta);
+  font-weight: 500;
+}
+
+.story-col p {
+  font-size: 0.98rem;
+  line-height: 1.76;
+  color: var(--body);
+  margin-bottom: 1.15rem;
+}
+
+.signatures-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.8rem;
+  margin-top: 2.4rem;
+  padding-top: 1.7rem;
+  border-top: 1px solid var(--rule);
+}
+
+.sig-name {
+  font-family: var(--font-hand);
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.05;
+  margin-bottom: 0.25rem;
+}
+
+.sig-real {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+  display: block;
+}
+
+.sig-role {
+  font-size: 0.8rem;
+  color: var(--muted);
+  display: block;
+}
+
+/* Columna derecha: arquitectura + cita desplazada */
+.story-visual-col {
+  position: relative;
+  padding-bottom: 2.8rem;
+}
+
+.story-photo-wrap {
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  box-shadow: 0 22px 48px -20px rgba(16, 33, 50, 0.2);
+}
+
+.story-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.story-caption {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--muted);
+  margin-top: 0.75rem;
+  text-align: right;
+}
+
+.pull-quote-card {
+  position: relative;
+  margin: -2.4rem 3rem 0.9rem -2rem;
+  background: var(--paper-sheet);
+  border: 1px solid var(--rule-strong);
+  border-left: 3px solid var(--terracotta);
+  padding: 1.45rem 1.7rem;
+  box-shadow: 0 18px 36px -18px rgba(16, 33, 50, 0.18);
+  z-index: 2;
+}
+
+.pull-quote-card p {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.24rem;
+  line-height: 1.4;
+  color: var(--ink);
+  margin: 0;
+}
+
+/* ==========================================================================
+   5. Banda 4: Índice de Pliegos — Acordeón Editorial (#frentes)
+   ========================================================================== */
+.frentes-band {
+  background: var(--sand);
+  padding: 5.8rem 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.frentes-header {
+  display: grid;
+  grid-template-columns: 1fr 0.92fr;
+  gap: 3.5rem;
+  align-items: end;
+  margin-bottom: 3.4rem;
+}
+
+.frentes-header .eyebrow-caps {
+  margin-bottom: 0.75rem;
+}
+
+.frentes-header h2 {
+  font-size: clamp(2.2rem, 3.6vw, 3.2rem);
+}
+
+.frentes-header p {
+  font-size: 1rem;
+  color: var(--body);
+  line-height: 1.72;
+}
+
+.pliegos {
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.pliego {
+  border-top: 1px solid var(--rule-strong);
+}
+
+.pliego-trigger {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 1.75rem 0.25rem;
+  display: grid;
+  grid-template-columns: 68px 1fr auto;
+  align-items: center;
+  gap: 1.5rem;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  transition: opacity 0.16s;
+}
+
+.pliego-trigger:hover {
+  opacity: 0.78;
+}
+
+.roman {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 2.35rem;
+  line-height: 1;
+  color: var(--brass);
+}
+
+.pliego-title-group h3 {
+  font-size: clamp(1.5rem, 2.3vw, 2.05rem);
+  color: var(--ink);
+  margin-bottom: 0.2rem;
+}
+
+.pliego-title-group span {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.pliego-toggle-sign {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--ink);
+  width: 34px;
+  text-align: center;
+}
+
+.pliego-body {
+  display: none;
+  padding: 0.4rem 0 2.35rem 83px;
+}
+
+.pliego.open .pliego-body {
+  display: block;
+}
+
+.pliego-cols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--rule);
+  padding-top: 1.45rem;
+}
+
+.pliego-col {
+  padding: 0 1.6rem;
+  border-right: 1px solid var(--rule);
+}
+
+.pliego-col:first-child {
+  padding-left: 0;
+}
+
+.pliego-col:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.pliego-col-label {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--terracotta-deep);
+  margin-bottom: 0.65rem;
+}
+
+.pliego-col p {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--body);
+}
+
+.pliego-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.pliego-list li {
+  font-size: 0.9rem;
+  color: var(--ink);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  line-height: 1.48;
+}
+
+.pliego-list li::before {
+  content: "—";
+  color: var(--brass);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   6. Banda 5: Escalera Física Ascendente con Burbujas (#etapas)
+   ========================================================================== */
+.etapas-band {
+  background: #ffffff;
+  padding: 6.2rem 0;
+}
+
+.etapas-head {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 4rem;
+}
+
+.etapas-head .eyebrow-caps {
+  margin-bottom: 0.7rem;
+}
+
+.etapas-head h2 {
+  font-size: clamp(2.15rem, 3.5vw, 3.1rem);
+  margin-bottom: 0.85rem;
+}
+
+.etapas-head p {
+  color: var(--muted);
+  font-size: 0.98rem;
+}
+
+.staircase {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.6rem;
+  align-items: end;
+}
+
+.stair-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Burbuja de voz humana encima de cada escalón */
+.bubble {
+  position: relative;
+  border-radius: 999px;
+  padding: 0.78rem 1.35rem;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  max-width: 92%;
+  margin-bottom: 1.25rem;
+}
+
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%) rotate(45deg);
+  width: 12px;
+  height: 12px;
+}
+
+.bubble-terracotta {
+  background: var(--terracotta);
+  color: #fffdf9;
+}
+.bubble-terracotta::after { background: var(--terracotta); }
+
+.bubble-agave {
+  background: var(--agave);
+  color: #fffdf9;
+}
+.bubble-agave::after { background: var(--agave); }
+
+.bubble-ink {
+  background: var(--ink);
+  color: #fffdf9;
+}
+.bubble-ink::after { background: var(--ink); }
+
+.stair-ornament {
+  margin-bottom: 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.orn-terra { color: var(--terracotta); }
+.orn-agave { color: var(--agave); }
+.orn-ink { color: var(--ink); }
+
+/* Tarjeta escalón con pestaña superior centrada (notch) */
+.stair-card {
+  position: relative;
+  width: 100%;
+  padding: 2.8rem 2rem 2.2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.8rem;
+  text-align: left;
+  border-radius: 4px;
+}
+
+.stair-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.34rem 1.3rem 0.42rem;
+  border-radius: 0 0 18px 18px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #fffdf9;
+  white-space: nowrap;
+}
+
+.stair-1 {
+  background: var(--blush-sand);
+  border-top: 4px solid var(--terracotta);
+  min-height: 410px;
+}
+.stair-1 .stair-notch { background: var(--terracotta); }
+
+.stair-2 {
+  background: var(--agave-soft);
+  border-top: 4px solid var(--agave);
+  min-height: 485px;
+}
+.stair-2 .stair-notch { background: var(--agave); }
+
+.stair-3 {
+  background: var(--ink-slate);
+  border-top: 4px solid var(--ink);
+  min-height: 560px;
+}
+.stair-3 .stair-notch { background: var(--ink); }
+
+.stair-card h3 {
+  font-size: 1.85rem;
+  text-align: center;
+  margin-bottom: 0.55rem;
+}
+
+.stair-desc {
+  text-align: center;
+  font-size: 0.89rem;
+  color: var(--muted);
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.3rem;
+  border-bottom: 1px solid rgba(16, 33, 50, 0.12);
+}
+
+.stair-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.72rem;
+}
+
+.stair-list li {
+  font-size: 0.89rem;
+  line-height: 1.48;
+  color: var(--ink);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.58rem;
+}
+
+.stair-bullet {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-top: 7px;
+  flex-shrink: 0;
+}
+
+.b-terra { background: var(--terracotta); }
+.b-agave { background: var(--agave); }
+.b-ink { background: var(--ink); }
+
+.stair-btn {
+  width: 100%;
+}
+
+/* ==========================================================================
+   7. Banda 6: Interludio Táctil de Arena Peinada (Manifiesto)
+   ========================================================================== */
+.manifesto-band {
+  position: relative;
+  padding: 5.5rem 0;
+  background-color: var(--sand-deep);
+  background-image: url("data:image/svg+xml,%3Csvg width='240' height='60' viewBox='0 0 240 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 15 Q 60 5, 120 15 T 240 15' fill='none' stroke='%23102132' stroke-opacity='0.055' stroke-width='1.1'/%3E%3Cpath d='M0 30 Q 60 20, 120 30 T 240 30' fill='none' stroke='%23102132' stroke-opacity='0.045' stroke-width='1.1'/%3E%3Cpath d='M0 45 Q 60 35, 120 45 T 240 45' fill='none' stroke='%23102132' stroke-opacity='0.055' stroke-width='1.1'/%3E%3C/svg%3E");
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.manifesto-sheet {
+  position: relative;
+  max-width: 860px;
+  margin-inline: auto;
+  background: var(--paper-sheet);
+  padding: 3.4rem 3.8rem;
+  border: 1px solid var(--rule);
+  box-shadow: 0 22px 50px -24px rgba(16, 33, 50, 0.22);
+  text-align: center;
+}
+
+.giant-quote {
+  font-family: var(--font-serif);
+  font-size: 5rem;
+  line-height: 0.6;
+  color: rgba(166, 128, 52, 0.35);
+  display: block;
+  margin-bottom: 0.65rem;
+}
+
+.manifesto-sheet blockquote {
+  margin: 0 0 1.4rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.45rem, 2.5vw, 2.1rem);
+  line-height: 1.38;
+  color: var(--ink);
+}
+
+.manifesto-author {
+  font-family: var(--font-hand);
+  font-size: 1.65rem;
+  color: var(--terracotta-deep);
+}
+
+/* ==========================================================================
+   8. Banda 7: Hoja Física de Cierre Contable (#entregable)
+   ========================================================================== */
+.entregable-band {
+  padding: 6.2rem 0;
+  background: var(--alabaster);
+}
+
+.entregable-layout {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 4rem;
+  align-items: center;
+}
+
+.entregable-copy .eyebrow-caps {
+  margin-bottom: 0.7rem;
+}
+
+.entregable-copy h2 {
+  font-size: clamp(2.1rem, 3.2vw, 2.8rem);
+  margin-bottom: 0.9rem;
+}
+
+.entregable-lead {
+  color: var(--muted);
+  margin-bottom: 2.2rem;
+}
+
+.month-rhythm {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.month-rhythm li {
+  display: grid;
+  grid-template-columns: 82px 1fr;
+  gap: 1.15rem;
+  padding: 1.2rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.rhythm-day {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.35rem;
+  color: var(--terracotta-deep);
+  line-height: 1.2;
+}
+
+.month-rhythm strong {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--ink);
+  margin-bottom: 0.15rem;
+}
+
+.month-rhythm p {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* Artefacto físico: expediente + hoja contable */
+.ledger-folder {
+  position: relative;
+}
+
+.folder-tabs {
+  display: flex;
+  gap: 0.35rem;
+  padding-left: 0.9rem;
+  position: relative;
+  z-index: 3;
+}
+
+.folder-tab {
+  background: var(--sand);
+  border: 1px solid var(--rule-strong);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  padding: 0.56rem 1.05rem;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.16s, color 0.16s;
+}
+
+.folder-tab.active {
+  background: var(--paper-sheet);
+  color: var(--ink);
+  position: relative;
+  top: 1px;
+  padding-bottom: 0.65rem;
+}
+
+.paper-stack {
+  position: relative;
+}
+
+.paper-stack::before {
+  content: "";
+  position: absolute;
+  inset: 6px -6px -8px 8px;
+  background: var(--sand);
+  border: 1px solid var(--rule);
+  transform: rotate(-1.3deg);
+  z-index: 0;
+}
+
+.ledger-sheet {
+  position: relative;
+  z-index: 1;
+  background: var(--paper-sheet);
+  border: 1px solid var(--rule-strong);
+  padding: 2.15rem 2.2rem 1.9rem;
+  box-shadow: 0 24px 48px -22px rgba(16, 33, 50, 0.22);
+}
+
+.sheet-letterhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 3px double rgba(16, 33, 50, 0.25);
+  margin-bottom: 1.3rem;
+}
+
+.sheet-brand {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.sheet-sub {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.rubber-stamp {
+  border: 1.8px solid var(--agave);
+  color: var(--agave-deep);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  padding: 0.34rem 0.62rem;
+  transform: rotate(-3deg);
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0.9;
+}
+
+.sheet-client {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.15rem;
+}
+
+.sheet-client h3 {
+  font-size: 1.45rem;
+}
+
+.sheet-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1.2rem;
+}
+
+.sheet-table td {
+  padding: 0.68rem 0;
+  border-bottom: 1px dashed rgba(16, 33, 50, 0.18);
+  font-size: 0.88rem;
+}
+
+.sheet-table td:last-child {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.sheet-table tr.row-total td {
+  border-top: 1px solid var(--ink);
+  border-bottom: 3px double rgba(16, 33, 50, 0.3);
+  font-weight: 700;
+  color: var(--ink);
+  padding: 0.78rem 0;
+}
+
+.sheet-table tr.row-provision td:last-child {
+  color: var(--terracotta-deep);
+}
+
+.sheet-docs {
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-bottom: 1.25rem;
+  line-height: 1.5;
+}
+
+.sheet-docs strong {
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.66rem;
+}
+
+.contador-note {
+  background: var(--alabaster);
+  border-left: 2.5px solid var(--terracotta);
+  padding: 0.9rem 1.15rem;
+}
+
+.note-tag {
+  font-family: var(--font-hand);
+  font-size: 1.32rem;
+  font-weight: 600;
+  color: var(--terracotta-deep);
+  display: block;
+  line-height: 1;
+  margin-bottom: 0.25rem;
+}
+
+.contador-note p {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.02rem;
+  line-height: 1.45;
+  color: var(--ink);
+  margin: 0;
+}
+
+.sheet-footnote {
+  margin-top: 0.75rem;
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-align: right;
+}
+
+/* ==========================================================================
+   9. Banda 8: Carta Conversacional Mad-Libs (#contacto)
+   ========================================================================== */
+.contacto-band {
+  background: var(--sand);
+  padding: 6.2rem 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.contacto-spread {
+  display: grid;
+  grid-template-columns: 0.82fr 1.18fr;
+  gap: 4rem;
+  align-items: start;
+}
+
+.contacto-info .eyebrow-caps {
+  margin-bottom: 0.75rem;
+}
+
+.contacto-info h2 {
+  font-size: clamp(2.15rem, 3.3vw, 2.95rem);
+  margin-bottom: 1rem;
+}
+
+.contacto-lead {
+  color: var(--body);
+  margin-bottom: 2.1rem;
+}
+
+.contact-lines {
+  border-top: 1px solid var(--rule-strong);
+}
+
+.contact-lines > div {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.cl-label {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brass);
+  margin-bottom: 0.2rem;
+}
+
+.contact-lines a {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.16s;
+}
+
+.contact-lines a:hover {
+  color: var(--terracotta-deep);
+}
+
+.contact-lines span.cl-val {
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+
+/* Hoja de carta interactiva */
+.letter-sheet {
+  background: var(--paper-sheet);
+  border: 1px solid var(--rule-strong);
+  padding: 2.5rem 2.7rem;
+  box-shadow: 0 24px 50px -22px rgba(16, 33, 50, 0.2);
+}
+
+.letter-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 1rem;
+  margin-bottom: 1.6rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.letter-head .mono {
+  color: var(--brass);
+}
+
+.letter-prose {
+  font-family: var(--font-serif);
+  font-size: 1.38rem;
+  line-height: 2.05;
+  color: var(--ink);
+  margin-bottom: 1.8rem;
+}
+
+.inline-input,
+.inline-select {
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--terracotta-deep);
+  background: rgba(194, 112, 79, 0.06);
+  border: none;
+  border-bottom: 1.8px solid var(--terracotta);
+  padding: 0.12rem 0.5rem;
+  border-radius: 2px 2px 0 0;
+  vertical-align: baseline;
+  max-width: 100%;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.inline-input:focus,
+.inline-select:focus {
+  outline: none;
+  background: rgba(194, 112, 79, 0.14);
+  border-bottom-color: var(--ink);
+}
+
+.inline-input::placeholder {
+  color: rgba(168, 90, 59, 0.55);
+  font-weight: 500;
+}
+
+.w-name { width: 195px; }
+.w-biz { width: 220px; }
+
+.letter-extras {
+  padding: 1.25rem 0 1.6rem;
+  border-top: 1px solid var(--rule);
+}
+
+.letter-extras-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.75rem;
+}
+
+.topic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.topic-chip {
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  padding: 0.42rem 0.92rem;
+  font-family: var(--font-sans);
+  font-size: 0.79rem;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.topic-chip:hover {
+  border-color: var(--ink);
+}
+
+.topic-chip.active {
+  background: var(--terracotta);
+  border-color: var(--terracotta);
+  color: #fffdf9;
+}
+
+.letter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+/* ==========================================================================
+   10. Banda 9: FAQ Editorial 4/8 + Footer con Sello
+   ========================================================================== */
+.faq-band {
+  padding: 5.8rem 0;
+  background: #ffffff;
+}
+
+.faq-spread {
+  display: grid;
+  grid-template-columns: 4fr 8fr;
+  gap: 4rem;
+  align-items: start;
+}
+
+.faq-side .eyebrow-caps {
+  margin-bottom: 0.7rem;
+}
+
+.faq-side h2 {
+  font-size: clamp(2rem, 3vw, 2.65rem);
+  margin-bottom: 0.9rem;
+}
+
+.faq-side p {
+  font-size: 0.94rem;
+  color: var(--muted);
+}
+
+.faq-accordion {
+  border-top: 1px solid var(--rule-strong);
+}
+
+.faq-row {
+  border-bottom: 1px solid var(--rule);
+}
+
+.faq-row summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 1.45rem 0;
+  font-family: var(--font-serif);
+  font-size: 1.38rem;
+  font-weight: 500;
+  color: var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.faq-row summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-sign {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  color: var(--terracotta);
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+
+.faq-row[open] .faq-sign {
+  transform: rotate(45deg);
+}
+
+.faq-row p {
+  padding: 0 2.5rem 1.5rem 0;
+  font-size: 0.95rem;
+  color: var(--body);
+  line-height: 1.72;
+}
+
+/* Footer editorial */
+.footer-editorial {
+  background: var(--ink);
+  color: #dce4ee;
+  padding: 4.2rem 0 2rem;
+}
+
+.footer-top-spread {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 2.5rem;
+  align-items: center;
+  padding-bottom: 3rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.footer-nav-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.footer-nav-right {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.footer-nav-col a,
+.footer-privacy {
+  color: #dce4ee;
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.footer-nav-col a:hover,
+.footer-privacy:hover {
+  color: var(--brass-soft);
+}
+
+.footer-seal-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.6rem;
+}
+
+.footer-wordmark {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: #fffdf9;
+  line-height: 1;
+}
+
+.footer-subline {
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brass-soft);
+}
+
+.footer-geo {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.98rem;
+  color: #b7c6d6;
+}
+
+.footer-bottom-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-top: 1.5rem;
+  font-size: 0.76rem;
+  color: #9cb0c4;
+}
+
+/* Botón flotante WhatsApp */
+.wa-float {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 70;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: var(--ink);
+  color: #fffdf9;
+  border: 1px solid rgba(214, 188, 130, 0.45);
+  border-radius: 999px;
+  padding: 0.7rem 1.1rem;
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  box-shadow: 0 14px 32px rgba(16, 33, 50, 0.28);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.wa-float svg {
+  width: 17px;
+  height: 17px;
+  color: #86efac;
+}
+
+.wa-float.is-hidden {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+/* Modal Aviso de Privacidad */
+.privacy-modal {
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  max-width: 560px;
+  width: 92%;
+  padding: 2rem;
+  background: var(--paper-sheet);
+  box-shadow: 0 28px 60px rgba(16, 33, 50, 0.28);
+}
+
+.privacy-modal::backdrop {
+  background: rgba(16, 33, 50, 0.6);
+  backdrop-filter: blur(3px);
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.modal-head h3 {
+  font-size: 1.55rem;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 1.6rem;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.modal-body p {
+  font-size: 0.91rem;
+  color: var(--body);
+}
+
+/* Animación segura */
+html.js-anim .reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+html.js-anim .reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+@media (max-width: 1020px) {
+  .masthead-bar {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+  }
+
+  .mast-nav {
+    display: none;
+  }
+
+  .mast-brand {
+    align-items: flex-start;
+  }
+
+  .menu-toggle {
+    display: inline-block;
+  }
+
+  .hero-spread,
+  .story-spread,
+  .frentes-header,
+  .staircase,
+  .entregable-layout,
+  .contacto-spread,
+  .faq-spread {
+    grid-template-columns: 1fr;
+    gap: 2.8rem;
+  }
+
+  .stair-1,
+  .stair-2,
+  .stair-3 {
+    min-height: auto;
+  }
+
+  .pull-quote-card {
+    margin: 1.2rem 0 0 0;
+  }
+
+  .pliego-body {
+    padding-left: 0;
+  }
+
+  .pliego-cols {
+    grid-template-columns: 1fr;
+    gap: 1.4rem;
+  }
+
+  .pliego-col {
+    padding: 0;
+    border-right: none;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 1.2rem;
+  }
+
+  .pliego-col:last-child {
+    border-bottom: none;
+  }
+
+  .footer-top-spread {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .footer-nav-col,
+  .footer-nav-right {
+    align-items: center;
+    text-align: center;
+  }
+}
+
+@media (max-width: 720px) {
+  .press-strip {
+    display: none;
+  }
+
+  .hero-editorial {
+    padding: 2.4rem 0 3.5rem;
+  }
+
+  .hero-portrait-stage {
+    padding: 0.5rem 0.5rem 1.8rem;
+  }
+
+  .hero-circle-bg {
+    width: 260px;
+    height: 260px;
+  }
+
+  .editorial-seal {
+    width: 96px;
+    height: 96px;
+    right: 6px;
+    bottom: 2px;
+  }
+
+  .signatures-row {
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+  }
+
+  .manifesto-sheet,
+  .ledger-sheet,
+  .letter-sheet {
+    padding: 1.8rem 1.35rem;
+  }
+
+  .sheet-letterhead {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .folder-tabs {
+    padding-left: 0;
+    overflow-x: auto;
+  }
+
+  .folder-tab {
+    white-space: nowrap;
+    font-size: 0.7rem;
+    padding: 0.48rem 0.75rem;
+  }
+
+  .letter-prose {
+    font-size: 1.16rem;
+    line-height: 2.05;
+  }
+
+  .w-name,
+  .w-biz {
+    width: 100%;
+  }
+
+  .wa-float span {
+    display: none;
+  }
+
+  .wa-float {
+    padding: 0.85rem;
+  }
+}
