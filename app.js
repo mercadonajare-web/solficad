@@ -287,8 +287,56 @@ function updateMailtoLink() {
   el?.addEventListener("change", updateMailtoLink);
 });
 
+function openWhatsAppSafe(waUrl) {
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+  if (isMobile) {
+    window.location.href = waUrl;
+    return;
+  }
+  const win = window.open(waUrl, "_blank", "noopener,noreferrer");
+  if (!win) {
+    window.location.href = waUrl;
+  }
+}
+
+letterMailto?.addEventListener("click", async (e) => {
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+  const contacto = lName?.value.trim() || "";
+  const empresa = lBiz?.value.trim() || (contacto ? `PyME · ${contacto}` : "Consulta Correo Web");
+  const text = buildLetterText();
+  const subject = `Nota de presentación — ${empresa}`;
+
+  if (contacto && !(document.getElementById("lHp")?.value)) {
+    try {
+      await Promise.race([
+        sendLeadToCRM({
+          empresa,
+          contacto,
+          telefono: lPhone?.value.trim() || "",
+          regimen: lRegime?.value || "",
+          empleados: lEmployees?.value || "",
+          origen: detectLeadOrigin(),
+          mensaje: `[Vía correo] ${text}`
+        }),
+        new Promise((resolve) => setTimeout(resolve, 2500))
+      ]);
+    } catch {}
+  }
+
+  if (!isMobile) {
+    e.preventDefault();
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+    window.open(gmailUrl, "_blank", "noopener,noreferrer");
+    if (letterStatus) {
+      letterStatus.classList.remove("is-warn");
+      letterStatus.innerHTML = `Abriendo Gmail con tu nota lista · <a href="mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}">o abrir tu app de correo</a>`;
+    }
+  }
+});
+
 letterForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (document.getElementById("lHp")?.value) return;
   const contacto = lName?.value.trim() || "";
   if (!contacto) {
     lName?.focus();
@@ -340,7 +388,7 @@ letterForm?.addEventListener("submit", async (e) => {
     }
   }
 
-  window.open(waUrl, "_blank", "noopener,noreferrer");
+  openWhatsAppSafe(waUrl);
 });
 
 updateMailtoLink();
@@ -657,6 +705,7 @@ if (diagQuizPane && diagResultPane && diagOptions) {
 
   diagLeadForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (document.getElementById("diagHp")?.value) return;
     const contacto = diagName?.value.trim() || "";
     const empresa = diagBiz?.value.trim() || "";
     const telefono = diagPhone?.value.trim() || "";
@@ -714,7 +763,7 @@ if (diagQuizPane && diagResultPane && diagOptions) {
         diagStatus.innerHTML = `Abriendo WhatsApp directo... <a href="${waUrl}" target="_blank" rel="noopener noreferrer">Abrir WhatsApp aquí</a>`;
       }
     }
-    window.open(waUrl, "_blank", "noopener,noreferrer");
+    openWhatsAppSafe(waUrl);
   });
 
   renderDiagQuestion();
