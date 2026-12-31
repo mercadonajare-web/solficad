@@ -447,3 +447,274 @@ if (waFloat && hideTargets.length && "IntersectionObserver" in window) {
   );
   hideTargets.forEach((el) => waObserver.observe(el));
 }
+
+/* --------------------------------------------------------------------------
+   10. Diagnóstico Fiscal Express 60s (#diagnostico) -> Firestore + WhatsApp
+   -------------------------------------------------------------------------- */
+const DIAG_QUESTIONS = [
+  {
+    q: "¿Cuándo te avisa tu contador cuánto pagarás de impuestos?",
+    hint: "La anticipación define si proteges tu flujo o pagas con prisas.",
+    opts: [
+      { score: 2, label: "Antes del día 10, con una hoja clara de pre-cierre.", finding: "" },
+      { score: 1, label: "Entre el día 12 y el 15, con poco margen.", finding: "Pre-cierre ajustado: conviene adelantar el corte al Día 10." },
+      { score: 0, label: "El día 16 o 17, ya con la línea de captura encima.", finding: "Avisos tardíos: riesgo de desbalancear tu flujo antes del día 17." }
+    ]
+  },
+  {
+    q: "¿Cómo está hoy tu Opinión 32-D y tu Buzón Tributario?",
+    hint: "Una 32-D negativa frena contratos con clientes grandes y bancos.",
+    opts: [
+      { score: 2, label: "Opinión 32-D positiva y Buzón revisado cada mes.", finding: "" },
+      { score: 1, label: "Hace varios meses no la reviso, creo que todo bien.", finding: "Revisión de 32-D y Buzón Tributario sin hábito mensual." },
+      { score: 0, label: "Está negativa, hay atrasos o recibí carta invitación.", finding: "Prioridad fiscal: atender estatus de 32-D, atrasos o cartas invitación." }
+    ]
+  },
+  {
+    q: "¿Qué tan cuadrados están tus CFDI 4.0 contra tus bancos?",
+    hint: "Las diferencias entre lo facturado y lo cobrado disparan alertas del SAT.",
+    opts: [
+      { score: 2, label: "Conciliados cada mes, incluyendo complementos de pago (REP).", finding: "" },
+      { score: 1, label: "Solo facturo y mando el estado de cuenta, sin revisar REP.", finding: "Complementos de pago (REP) y cancelaciones sin conciliación fina." },
+      { score: 0, label: "Hay facturas canceladas tarde o depósitos sin identificar.", finding: "Conciliación CFDI vs bancos pendiente (alto foco de revisión SAT)." }
+    ]
+  },
+  {
+    q: "Si tienes equipo, ¿cómo llevan nómina, IMSS e ISN Jalisco?",
+    hint: "Las obligaciones patronales vencen cada mes sin tolerancia.",
+    opts: [
+      { score: 2, label: "Timbrada al día, SUA/IDSE e ISN (día 12) siempre en regla.", finding: "" },
+      { score: 1, label: "Al corriente en nómina, pero tengo dudas con ISN o IMSS.", finding: "Validar cálculo mensual de ISN Jalisco (día 12) y cuotas IMSS." },
+      { score: 0, label: "Pagos sin timbrar, atrasos en IMSS o sin padrón estatal.", finding: "Regularización patronal urgente (nómina, IMSS o ISN Jalisco)." }
+    ]
+  },
+  {
+    q: "¿Sabes cuándo vencen tu e.firma y tus sellos digitales (CSD)?",
+    hint: "Un sello vencido detiene por completo tu facturación.",
+    opts: [
+      { score: 2, label: "Sí, están vigentes y tengo alerta antes de vencer.", finding: "" },
+      { score: 1, label: "Están vigentes, pero no recuerdo la fecha exacta.", finding: "Agendar alerta preventiva de vigencia para e.firma y CSD." },
+      { score: 0, label: "Están por vencer, vencidos o perdí acceso a los archivos.", finding: "Trámite inmediato de renovación de e.firma / CSD para no frenar facturación." }
+    ]
+  },
+  {
+    q: "¿Cada mes sabes con claridad cuánto ganó realmente tu negocio?",
+    hint: "La contabilidad debe ayudarte a decidir, no solo a pagar impuestos.",
+    opts: [
+      { score: 2, label: "Sí, reviso resultados, costos y cobranza en español claro.", finding: "" },
+      { score: 1, label: "Me mandan PDFs o balanzas, pero no me los explican.", finding: "Traducir cierres de CONTPAQi a un reporte claro para decisiones." },
+      { score: 0, label: "Solo veo lo que queda en la cuenta bancaria.", finding: "Orden administrativo básico: separar utilidad real, costos y cobranza." }
+    ]
+  }
+];
+
+const diagStepLabel = document.getElementById("diagStepLabel");
+const diagProgressFill = document.getElementById("diagProgressFill");
+const diagQuizPane = document.getElementById("diagQuizPane");
+const diagResultPane = document.getElementById("diagResultPane");
+const diagQuestionTitle = document.getElementById("diagQuestionTitle");
+const diagQuestionHint = document.getElementById("diagQuestionHint");
+const diagOptions = document.getElementById("diagOptions");
+const diagBackBtn = document.getElementById("diagBackBtn");
+const diagAnsweredHint = document.getElementById("diagAnsweredHint");
+const diagTrafficBox = document.getElementById("diagTrafficBox");
+const diagBadge = document.getElementById("diagBadge");
+const diagScoreNum = document.getElementById("diagScoreNum");
+const diagVerdictTitle = document.getElementById("diagVerdictTitle");
+const diagVerdictText = document.getElementById("diagVerdictText");
+const diagFindingsList = document.getElementById("diagFindingsList");
+const diagLeadForm = document.getElementById("diagLeadForm");
+const diagName = document.getElementById("diagName");
+const diagBiz = document.getElementById("diagBiz");
+const diagPhone = document.getElementById("diagPhone");
+const diagRegime = document.getElementById("diagRegime");
+const diagSubmitBtn = document.getElementById("diagSubmitBtn");
+const diagStatus = document.getElementById("diagStatus");
+const diagResetBtn = document.getElementById("diagResetBtn");
+const diagGoLetterBtn = document.getElementById("diagGoLetterBtn");
+
+if (diagQuizPane && diagResultPane && diagOptions) {
+  let diagIdx = 0;
+  let diagAnswers = new Array(DIAG_QUESTIONS.length).fill(null);
+  let lastDiagSummary = { level: "", score: 0, findings: [], recommendedStage: "Etapa 02 · PyME en Crecimiento" };
+
+  const renderDiagQuestion = () => {
+    const total = DIAG_QUESTIONS.length;
+    const item = DIAG_QUESTIONS[diagIdx];
+    const answered = diagAnswers.filter((a) => a !== null).length;
+
+    diagQuizPane.hidden = false;
+    diagResultPane.hidden = true;
+    if (diagStepLabel) diagStepLabel.textContent = `PREGUNTA ${diagIdx + 1} DE ${total}`;
+    if (diagProgressFill) diagProgressFill.style.width = `${Math.round(((diagIdx + 1) / total) * 100)}%`;
+    if (diagQuestionTitle) diagQuestionTitle.textContent = item.q;
+    if (diagQuestionHint) diagQuestionHint.textContent = item.hint;
+    if (diagBackBtn) diagBackBtn.disabled = diagIdx === 0;
+    if (diagAnsweredHint) diagAnsweredHint.textContent = `${answered} de ${total} respondidas`;
+
+    diagOptions.innerHTML = "";
+    item.opts.forEach((opt, optIdx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `diag-opt${diagAnswers[diagIdx] === optIdx ? " is-selected" : ""}`;
+      btn.innerHTML = `<span class="diag-opt-dot" aria-hidden="true"></span><span>${opt.label}</span>`;
+      btn.addEventListener("click", () => {
+        diagAnswers[diagIdx] = optIdx;
+        diagOptions.querySelectorAll(".diag-opt").forEach((el, i) => {
+          el.classList.toggle("is-selected", i === optIdx);
+        });
+        setTimeout(() => {
+          if (diagIdx < total - 1) {
+            diagIdx++;
+            renderDiagQuestion();
+          } else {
+            showDiagResult();
+          }
+        }, 140);
+      });
+      diagOptions.appendChild(btn);
+    });
+  };
+
+  const showDiagResult = () => {
+    let score = 0;
+    const redFindings = [];
+    const amberFindings = [];
+
+    DIAG_QUESTIONS.forEach((q, qIdx) => {
+      const choice = q.opts[diagAnswers[qIdx] ?? 1];
+      score += choice.score;
+      if (choice.score === 0 && choice.finding) redFindings.push(choice.finding);
+      if (choice.score === 1 && choice.finding) amberFindings.push(choice.finding);
+    });
+
+    const topFindings = [...redFindings, ...amberFindings].slice(0, 3);
+    if (!topFindings.length) {
+      topFindings.push("Mantener tu calendario preventivo de Pre-Cierre Día 10 y vigencia de sellos.");
+      topFindings.push("Evaluar si tu régimen actual sigue siendo el óptimo para tu utilidad.");
+    }
+
+    let tone = "tone-green";
+    let level = "Verde · Orden Sólido";
+    let verdictTitle = "Tu operación tiene buenas bases preventivas";
+    let verdictText = "Solo conviene afinar detalles de planeación, reportes claros y blindaje preventivo ante el SAT.";
+    let recommendedStage = "Etapa 02 · PyME en Crecimiento";
+
+    if (score <= 5) {
+      tone = "tone-red";
+      level = "Rojo · Atención Prioritaria";
+      verdictTitle = "Hay focos rojos que conviene atender pronto";
+      verdictText = "Antes de que llegue una multa o bloqueo de sellos, te sugerimos una revisión técnica confidencial de 15 min con Luis Manuel.";
+      recommendedStage = "Regularizar atrasos con el SAT";
+    } else if (score <= 9) {
+      tone = "tone-amber";
+      level = "Ámbar · Riesgo Silencioso";
+      verdictTitle = "Tienes margen de mejora antes del próximo cierre";
+      verdictText = "Con ritmo fijo (Pre-Cierre Día 10 + conciliación mensual) evitas sorpresas el día 17 y cuidas tu flujo.";
+      recommendedStage = "Etapa 02 · PyME en Crecimiento";
+    }
+
+    lastDiagSummary = { level, score, findings: topFindings, recommendedStage };
+
+    diagQuizPane.hidden = true;
+    diagResultPane.hidden = false;
+    if (diagStepLabel) diagStepLabel.textContent = "DIAGNÓSTICO COMPLETADO";
+    if (diagProgressFill) diagProgressFill.style.width = "100%";
+    if (diagTrafficBox) diagTrafficBox.className = `diag-traffic ${tone}`;
+    if (diagBadge) diagBadge.textContent = level;
+    if (diagScoreNum) diagScoreNum.textContent = `${score} / 12 pts`;
+    if (diagVerdictTitle) diagVerdictTitle.textContent = verdictTitle;
+    if (diagVerdictText) diagVerdictText.textContent = verdictText;
+    if (diagFindingsList) {
+      diagFindingsList.innerHTML = topFindings.map((f) => `<li>${f}</li>`).join("");
+    }
+    if (diagStatus) {
+      diagStatus.textContent = "";
+      diagStatus.classList.remove("is-warn");
+    }
+  };
+
+  diagBackBtn?.addEventListener("click", () => {
+    if (diagIdx > 0) {
+      diagIdx--;
+      renderDiagQuestion();
+    }
+  });
+
+  diagResetBtn?.addEventListener("click", () => {
+    diagIdx = 0;
+    diagAnswers = new Array(DIAG_QUESTIONS.length).fill(null);
+    renderDiagQuestion();
+  });
+
+  diagGoLetterBtn?.addEventListener("click", () => {
+    if (lStage && lastDiagSummary.recommendedStage) lStage.value = lastDiagSummary.recommendedStage;
+    if (lRegime && diagRegime?.value && diagRegime.value !== "Por definir") lRegime.value = diagRegime.value;
+    updateMailtoLink();
+    document.getElementById("contacto")?.scrollIntoView({ behavior: "smooth" });
+  });
+
+  diagLeadForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const contacto = diagName?.value.trim() || "";
+    const empresa = diagBiz?.value.trim() || "";
+    const telefono = diagPhone?.value.trim() || "";
+    const regimen = diagRegime?.value || "Por definir";
+    if (!contacto || !empresa || !telefono) return;
+
+    const origen = detectLeadOrigin();
+    const resumen = `[Diagnóstico 60s · Semáforo ${lastDiagSummary.level} (${lastDiagSummary.score}/12)] Hallazgos: ${lastDiagSummary.findings.join(" | ")}. Régimen: ${regimen}.`.slice(0, 760);
+    const waText = [
+      `Hola Luis Manuel y Emmanuel, acabo de completar el Diagnóstico Fiscal Express:`,
+      `• Empresa: ${empresa} (${regimen})`,
+      `• Nombre: ${contacto} · WhatsApp: ${telefono}`,
+      `• Resultado: ${lastDiagSummary.level} (${lastDiagSummary.score}/12 pts)`,
+      `• Puntos a revisar: ${lastDiagSummary.findings.join(" / ")}`,
+      `¿Cuándo podemos platicar 15 min?`
+    ].join("\n");
+    const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waText)}`;
+
+    if (diagSubmitBtn) {
+      diagSubmitBtn.disabled = true;
+      diagSubmitBtn.textContent = "Registrando diagnóstico...";
+    }
+    if (diagStatus) {
+      diagStatus.textContent = "Guardando tu diagnóstico para Luis Manuel y Emmanuel...";
+      diagStatus.classList.remove("is-warn");
+    }
+
+    let saved = false;
+    try {
+      const savePromise = sendLeadToCRM({
+        empresa,
+        contacto,
+        telefono,
+        regimen,
+        empleados: "Por confirmar",
+        origen,
+        mensaje: resumen
+      }).then(() => true);
+      const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve(false), 4500));
+      saved = await Promise.race([savePromise, timeoutPromise]);
+    } catch {
+      saved = false;
+    } finally {
+      if (diagSubmitBtn) {
+        diagSubmitBtn.disabled = false;
+        diagSubmitBtn.textContent = "Recibir revisión de 15 min con Luis Manuel →";
+      }
+    }
+
+    if (diagStatus) {
+      if (saved) {
+        diagStatus.innerHTML = `✓ Diagnóstico registrado en SOLFICAD. Abriendo WhatsApp... <a href="${waUrl}" target="_blank" rel="noopener noreferrer">Abrir manualmente aquí</a>`;
+      } else {
+        diagStatus.classList.add("is-warn");
+        diagStatus.innerHTML = `Abriendo WhatsApp directo... <a href="${waUrl}" target="_blank" rel="noopener noreferrer">Abrir WhatsApp aquí</a>`;
+      }
+    }
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+  });
+
+  renderDiagQuestion();
+}
