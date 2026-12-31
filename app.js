@@ -301,10 +301,42 @@ function openWhatsAppSafe(waUrl) {
 
 letterMailto?.addEventListener("click", async (e) => {
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+  if (!isMobile) e.preventDefault();
   const contacto = lName?.value.trim() || "";
   const empresa = lBiz?.value.trim() || (contacto ? `PyME · ${contacto}` : "Consulta Correo Web");
   const text = buildLetterText();
   const subject = `Nota de presentación — ${empresa}`;
+  const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+  const mailtoUrl = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+
+  if (!isMobile) {
+    if (letterStatus) {
+      letterStatus.classList.remove("is-warn");
+      letterStatus.innerHTML = `Abriendo Gmail con tu nota lista · <a href="${gmailUrl}" target="_blank" rel="noopener noreferrer">Abrir Gmail manualmente</a> · <a href="${mailtoUrl}">App de correo</a>`;
+    }
+    if (contacto && !(document.getElementById("lHp")?.value)) {
+      try {
+        await Promise.race([
+          sendLeadToCRM({
+            empresa,
+            contacto,
+            telefono: lPhone?.value.trim() || "",
+            regimen: lRegime?.value || "",
+            empleados: lEmployees?.value || "",
+            origen: detectLeadOrigin(),
+            mensaje: `[Vía correo] ${text}`
+          }),
+          new Promise((resolve) => setTimeout(resolve, 2500))
+        ]);
+      } catch {}
+    }
+    const win = window.open(gmailUrl, "_blank", "noopener,noreferrer");
+    if (!win && letterStatus) {
+      letterStatus.classList.add("is-warn");
+      letterStatus.innerHTML = `Tu navegador bloqueó la pestaña nueva · <a href="${gmailUrl}" target="_blank" rel="noopener noreferrer">Haz clic aquí para abrir Gmail</a> · <a href="${mailtoUrl}">App de correo</a>`;
+    }
+    return;
+  }
 
   if (contacto && !(document.getElementById("lHp")?.value)) {
     try {
@@ -321,16 +353,6 @@ letterMailto?.addEventListener("click", async (e) => {
         new Promise((resolve) => setTimeout(resolve, 2500))
       ]);
     } catch {}
-  }
-
-  if (!isMobile) {
-    e.preventDefault();
-    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
-    window.open(gmailUrl, "_blank", "noopener,noreferrer");
-    if (letterStatus) {
-      letterStatus.classList.remove("is-warn");
-      letterStatus.innerHTML = `Abriendo Gmail con tu nota lista · <a href="mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}">o abrir tu app de correo</a>`;
-    }
   }
 });
 
