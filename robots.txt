@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mercadonajare-web.github.io/solficad/sitemap.xml
