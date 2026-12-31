@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
 
@@ -63,6 +63,7 @@
       <a href="#frentes">Los 4 Frentes</a>
       <a href="#etapas">Etapas</a>
       <a href="#entregable">Tu Mes en Orden</a>
+      <a href="#diagnostico">Diagnóstico 60s</a>
       <a href="#preguntas">Dudas frecuentes</a>
       <a href="#contacto" class="btn-ed btn-terracotta">Platicar sobre mi empresa</a>
     </div>
@@ -475,6 +476,84 @@
       </div>
     </section>
 
+    <!-- Banda 7B: Diagnóstico Fiscal Express 60s (#diagnostico) -->
+    <section class="diag-band reveal" id="diagnostico" aria-label="Diagnóstico Fiscal Express">
+      <div class="wrap diag-spread">
+        <div class="diag-copy">
+          <span class="eyebrow-caps">Diagnóstico Express · 60 segundos</span>
+          <h2>¿Qué tan protegida está hoy tu empresa ante el SAT?</h2>
+          <p class="diag-lead">
+            Responde seis preguntas breves sobre tu cierre mensual y obtén al instante tu <strong>Semáforo Fiscal</strong> (Verde, Ámbar o Rojo) con los puntos exactos que conviene revisar primero.
+          </p>
+          <ul class="diag-points">
+            <li><span class="mono">01</span><span>Resultado inmediato en pantalla, sin costo ni compromiso.</span></li>
+            <li><span class="mono">02</span><span>Basado en 38 años de práctica real con PyMEs en Jalisco.</span></li>
+            <li><span class="mono">03</span><span>Sin precios sorpresa ni llamadas invasivas.</span></li>
+          </ul>
+        </div>
+
+        <div class="diag-folio" id="diagFolio">
+          <div class="diag-head">
+            <div class="diag-head-top">
+              <span class="mono" id="diagStepLabel">PREGUNTA 1 DE 6</span>
+              <span class="diag-head-tag">REVISIÓN PREVENTIVA · SAT / JALISCO</span>
+            </div>
+            <div class="diag-progress" aria-hidden="true">
+              <div class="diag-progress-fill" id="diagProgressFill"></div>
+            </div>
+          </div>
+
+          <div id="diagQuizPane" class="diag-quiz-pane">
+            <h3 id="diagQuestionTitle" class="diag-q-title">Cargando pregunta...</h3>
+            <p id="diagQuestionHint" class="diag-q-hint"></p>
+            <div id="diagOptions" class="diag-options" role="group" aria-labelledby="diagQuestionTitle"></div>
+            <div class="diag-nav">
+              <button type="button" class="diag-back-btn" id="diagBackBtn" disabled>← Anterior</button>
+              <span class="mono" id="diagAnsweredHint">0 de 6 respondidas</span>
+            </div>
+          </div>
+
+          <div id="diagResultPane" class="diag-result-pane" hidden>
+            <div class="diag-traffic" id="diagTrafficBox">
+              <div class="diag-traffic-top">
+                <span class="diag-badge" id="diagBadge">Resultado</span>
+                <span class="mono diag-score-num" id="diagScoreNum">0 / 12 pts</span>
+              </div>
+              <h3 id="diagVerdictTitle" class="diag-verdict-title"></h3>
+              <p id="diagVerdictText" class="diag-verdict-text"></p>
+            </div>
+
+            <div class="diag-findings-wrap">
+              <span class="cl-label">Hallazgos principales a revisar</span>
+              <ul id="diagFindingsList" class="diag-findings-list"></ul>
+            </div>
+
+            <form id="diagLeadForm" class="diag-lead-form">
+              <span class="cl-label">Recibir revisión breve de 15 min con Luis Manuel</span>
+              <div class="diag-lead-grid">
+                <input type="text" id="diagName" required placeholder="Tu nombre *" aria-label="Tu nombre" />
+                <input type="text" id="diagBiz" required placeholder="Empresa o giro *" aria-label="Empresa o giro" />
+                <input type="tel" id="diagPhone" required placeholder="WhatsApp (10 dígitos) *" aria-label="WhatsApp" />
+                <select id="diagRegime" aria-label="Régimen fiscal">
+                  <option value="Persona Moral">Persona Moral</option>
+                  <option value="Actividad Empresarial">Actividad Empresarial</option>
+                  <option value="RESICO">RESICO</option>
+                  <option value="Por definir">Aún no estoy seguro</option>
+                </select>
+              </div>
+              <button type="submit" id="diagSubmitBtn" class="btn-ed btn-terracotta diag-submit-btn">Recibir revisión de 15 min con Luis Manuel →</button>
+              <p class="letter-status diag-status" id="diagStatus" aria-live="polite"></p>
+            </form>
+
+            <div class="diag-secondary-acts">
+              <button type="button" class="diag-link-btn" id="diagResetBtn">↺ Repetir diagnóstico</button>
+              <button type="button" class="diag-link-btn" id="diagGoLetterBtn">Ir a carta completa ↓</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Banda 8: Carta Conversacional Mad-Libs (#contacto) -->
     <section class="contacto-band reveal" id="contacto">
       <div class="wrap contacto-spread">
@@ -626,6 +705,7 @@
           <a href="#frentes">Los cuatro frentes</a>
           <a href="#etapas">Etapas PyME</a>
           <a href="#entregable">Tu mes en orden</a>
+          <a href="#diagnostico">Diagnóstico 60s</a>
         </div>
 
         <div class="footer-seal-center">
@@ -674,6 +754,6 @@
     </div>
   </dialog>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
