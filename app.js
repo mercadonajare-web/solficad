@@ -6,6 +6,57 @@ document.documentElement.classList.add("js-anim");
 
 const WHATSAPP_NUMBER = "523326207908";
 const CONTACT_EMAIL = "solficad@gmail.com";
+const FIREBASE_VERSION = "11.6.1";
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDNWr2agnM34wW-6PXqvXM5xUURfytgY80",
+  authDomain: "solficad-os.firebaseapp.com",
+  projectId: "solficad-os",
+  storageBucket: "solficad-os.firebasestorage.app",
+  messagingSenderId: "795255332175",
+  appId: "1:795255332175:web:520cd988124059ac02b93a"
+};
+
+let fsClientPromise = null;
+
+function detectLeadOrigin() {
+  try {
+    const qs = new URLSearchParams(location.search);
+    const raw = (qs.get("utm_source") || qs.get("src") || qs.get("ref") || "").trim().toLowerCase();
+    if (raw === "instagram" || raw === "ig") return "Instagram";
+    if (raw === "facebook" || raw === "fb") return "Facebook";
+    if (raw === "google_maps" || raw === "maps" || raw === "gmb") return "Google Maps";
+    if (raw === "whatsapp" || raw === "wa") return "WhatsApp";
+  } catch {}
+  return "Web";
+}
+
+async function getFirestoreIntake() {
+  if (!fsClientPromise) {
+    fsClientPromise = Promise.all([
+      import(`https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/firebase-app.js`),
+      import(`https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/firebase-firestore.js`)
+    ]).then(([appMod, fsMod]) => {
+      const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(FIREBASE_CONFIG);
+      return { db: fsMod.getFirestore(app), fsMod };
+    });
+  }
+  return fsClientPromise;
+}
+
+async function sendLeadToCRM(payload) {
+  const { db, fsMod } = await getFirestoreIntake();
+  await fsMod.addDoc(fsMod.collection(db, "incoming_leads"), {
+    empresa: String(payload.empresa || "").slice(0, 140),
+    contacto: String(payload.contacto || "").slice(0, 120),
+    telefono: String(payload.telefono || "").slice(0, 40),
+    regimen: String(payload.regimen || "").slice(0, 80),
+    empleados: String(payload.empleados || "").slice(0, 60),
+    origen: payload.origen,
+    mensaje: String(payload.mensaje || "").slice(0, 800),
+    processed: false,
+    createdAt: fsMod.serverTimestamp()
+  });
+}
 
 /* --------------------------------------------------------------------------
    1. Menú móvil
@@ -169,7 +220,10 @@ const lZone = document.getElementById("lZone");
 const lRegime = document.getElementById("lRegime");
 const lEmployees = document.getElementById("lEmployees");
 const lStage = document.getElementById("lStage");
+const lPhone = document.getElementById("lPhone");
 const letterForm = document.getElementById("letterForm");
+const letterSubmitBtn = document.getElementById("letterSubmitBtn");
+const letterStatus = document.getElementById("letterStatus");
 const letterMailto = document.getElementById("letterMailto");
 const selectedTopics = new Set();
 
@@ -204,6 +258,7 @@ function buildLetterText() {
   const regime = lRegime?.value || "Persona Moral";
   const employees = lEmployees?.value || "1 a 5 empleados";
   const stage = lStage?.value || "Etapa 02 · PyME en Crecimiento";
+  const phone = lPhone?.value.trim() || "";
   const topics = Array.from(selectedTopics);
 
   const lines = [
@@ -211,6 +266,7 @@ function buildLetterText() {
     `Soy ${name}, al frente de ${biz} en ${zone}.`,
     `Hoy tributamos bajo ${regime}, contamos con ${employees} y buscamos apoyo con ${stage}.`
   ];
+  if (phone) lines.push(`Mi WhatsApp de contacto: ${phone}.`);
   if (topics.length) {
     lines.push(`También me interesa revisar: ${topics.join(", ")}.`);
   }
@@ -226,19 +282,65 @@ function updateMailtoLink() {
   letterMailto.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
 }
 
-[lName, lBiz, lZone, lRegime, lEmployees, lStage].forEach((el) => {
+[lName, lBiz, lZone, lRegime, lEmployees, lStage, lPhone].forEach((el) => {
   el?.addEventListener("input", updateMailtoLink);
   el?.addEventListener("change", updateMailtoLink);
 });
 
-letterForm?.addEventListener("submit", (e) => {
+letterForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
+  const contacto = lName?.value.trim() || "";
+  if (!contacto) {
+    lName?.focus();
+    return;
+  }
+  const empresa = lBiz?.value.trim() || `PyME · ${contacto}`;
+  const telefono = lPhone?.value.trim() || "";
+  const origen = detectLeadOrigin();
   const text = buildLetterText();
-  window.open(
-    `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`,
-    "_blank",
-    "noopener,noreferrer"
-  );
+  const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+
+  if (letterSubmitBtn) {
+    letterSubmitBtn.disabled = true;
+    letterSubmitBtn.textContent = "Enviando nota...";
+  }
+  if (letterStatus) {
+    letterStatus.textContent = "Registrando tu nota para Luis Manuel y Emmanuel...";
+    letterStatus.classList.remove("is-warn");
+  }
+
+  let savedToCrm = false;
+  try {
+    const savePromise = sendLeadToCRM({
+      empresa,
+      contacto,
+      telefono,
+      regimen: lRegime?.value || "",
+      empleados: lEmployees?.value || "",
+      origen,
+      mensaje: text
+    }).then(() => true);
+    const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve(false), 4500));
+    savedToCrm = await Promise.race([savePromise, timeoutPromise]);
+  } catch {
+    savedToCrm = false;
+  } finally {
+    if (letterSubmitBtn) {
+      letterSubmitBtn.disabled = false;
+      letterSubmitBtn.textContent = "Enviar nota por WhatsApp · 33 2620 7908";
+    }
+  }
+
+  if (letterStatus) {
+    if (savedToCrm) {
+      letterStatus.innerHTML = `✓ Nota registrada en SOLFICAD. Abriendo WhatsApp... <a href="${waUrl}" target="_blank" rel="noopener noreferrer">Abrir manualmente aquí</a>`;
+    } else {
+      letterStatus.classList.add("is-warn");
+      letterStatus.innerHTML = `Abriendo WhatsApp directo... <a href="${waUrl}" target="_blank" rel="noopener noreferrer">Abrir WhatsApp aquí</a>`;
+    }
+  }
+
+  window.open(waUrl, "_blank", "noopener,noreferrer");
 });
 
 updateMailtoLink();
