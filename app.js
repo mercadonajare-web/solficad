@@ -426,6 +426,7 @@ forceVisibleInView();
    -------------------------------------------------------------------------- */
 const waFloat = document.getElementById("waFloat");
 const hideTargets = [
+  document.getElementById("diagnostico"),
   document.getElementById("contacto"),
   document.querySelector(".footer-editorial")
 ].filter(Boolean);
