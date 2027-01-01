@@ -6,6 +6,19 @@ document.documentElement.classList.add("js-anim");
 
 const WHATSAPP_NUMBER = "523326207908";
 const CONTACT_EMAIL = "solficad@gmail.com";
+const SUBMIT_COOLDOWN_MS = 45000;
+let lastLetterSubmitAt = 0;
+let lastDiagSubmitAt = 0;
+
+function safeHref(raw, fallback = "#") {
+  try {
+    const u = new URL(String(raw || ""), location.href);
+    if (u.protocol === "https:") return u.href;
+    if (u.protocol === "http:" && ["127.0.0.1", "localhost"].includes(u.hostname)) return u.href;
+  } catch {}
+  return fallback;
+}
+const escHref = (s) => String(safeHref(s)).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
 const FIREBASE_VERSION = "11.6.1";
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyDNWr2agnM34wW-6PXqvXM5xUURfytgY80",
@@ -48,7 +61,7 @@ async function sendLeadToCRM(payload) {
   await fsMod.addDoc(fsMod.collection(db, "incoming_leads"), {
     empresa: String(payload.empresa || "").slice(0, 140),
     contacto: String(payload.contacto || "").slice(0, 120),
-    telefono: String(payload.telefono || "").slice(0, 40),
+    telefono: String(payload.telefono || "").replace(/[^0-9 +().-]/g, "").slice(0, 40),
     regimen: String(payload.regimen || "").slice(0, 80),
     empleados: String(payload.empleados || "").slice(0, 60),
     origen: payload.origen,
@@ -135,6 +148,18 @@ const CASES = {
   resico: {
     name: "Consultorio / Servicios Independientes",
     regime: "RESICO · FOLIO EJ. 010",
+    stamp: "Opinión 32-D · Positiva",
+    health: [
+      { label: "Opinión 32-D", val: "Positiva", tone: "ok" },
+      { label: "Buzón SAT", val: "Al día", tone: "ok" },
+      { label: "e.firma / CSD", val: "Vigentes", tone: "ok" },
+      { label: "IMSS / ISN", val: "No aplica", tone: "ok" }
+    ],
+    kpis: [
+      { label: "Ingresos del mes", val: "$128,400", sub: "Gastos: $49,200", cls: "" },
+      { label: "Flujo libre est.", val: "$79,200", sub: "Margen est.: 62%", cls: "is-sage" },
+      { label: "Provisión Día 10", val: "$2,568", sub: "ISR mensual RESICO", cls: "is-ink" }
+    ],
     rows: [
       { label: "Ingresos facturados y conciliados (CFDI 4.0)", val: "$128,400.00" },
       { label: "Egresos y gastos deducibles del mes", val: "$49,200.00" },
@@ -148,6 +173,18 @@ const CASES = {
   comercial: {
     name: "Comercializadora Tapatía (5 empleados)",
     regime: "PFAE / PM · FOLIO EJ. 024",
+    stamp: "Opinión 32-D · Positiva",
+    health: [
+      { label: "Opinión 32-D", val: "Positiva", tone: "ok" },
+      { label: "Buzón SAT", val: "Al día", tone: "ok" },
+      { label: "e.firma / CSD", val: "Vigentes (210d)", tone: "ok" },
+      { label: "ISN Jalisco", val: "Pagar día 12", tone: "warn" }
+    ],
+    kpis: [
+      { label: "Ingresos del mes", val: "$482,500", sub: "Gastos: $256,300", cls: "" },
+      { label: "Flujo libre est.", val: "$163,600", sub: "Margen est.: 34%", cls: "is-sage" },
+      { label: "Provisión Día 10", val: "$34,120", sub: "Carga fiscal: 7.1%", cls: "is-ink" }
+    ],
     rows: [
       { label: "Ingresos facturados y conciliados (CFDI 4.0)", val: "$482,500.00" },
       { label: "Egresos, compras y costos deducibles", val: "$256,300.00" },
@@ -161,6 +198,18 @@ const CASES = {
   moral: {
     name: "Servicios Industriales Zapopan, S.A. de C.V.",
     regime: "PERSONA MORAL · 18 EMPLEADOS · FOLIO EJ. 041",
+    stamp: "Opinión 32-D · Positiva",
+    health: [
+      { label: "Opinión 32-D", val: "Positiva", tone: "ok" },
+      { label: "Buzón SAT", val: "Al día", tone: "ok" },
+      { label: "e.firma / CSD", val: "Renovar (42d)", tone: "warn" },
+      { label: "IMSS / ISN", val: "Al corriente", tone: "ok" }
+    ],
+    kpis: [
+      { label: "Ingresos del mes", val: "$1,340,000", sub: "Costos: $732,400", cls: "" },
+      { label: "Utilidad op. est.", val: "$353,600", sub: "Margen est.: 26%", cls: "is-sage" },
+      { label: "Provisión Día 10", val: "$118,450", sub: "Carga fiscal: 8.8%", cls: "is-ink" }
+    ],
     rows: [
       { label: "Ingresos facturados y conciliados (3 bancos)", val: "$1,340,000.00" },
       { label: "Costos directos y gastos de operación", val: "$732,400.00" },
@@ -169,13 +218,16 @@ const CASES = {
       { label: "Provisión SAT estimada (ISR / IVA día 10)", val: "$118,450.00", cls: "row-provision" }
     ],
     docs: "Opinión 32-D positiva · Estados financieros mensuales · Balanza CONTPAQi · Cumplimiento REPSE · Control de costos y presupuesto.",
-    note: "La nómina y el ISN Jalisco cerraron en tiempo y tu expediente REPSE sigue en regla. Recomendamos revisar juntos la partida de compras antes del cierre del próximo mes."
+    note: "La nómina y el ISN Jalisco cerraron en tiempo y tu expediente REPSE sigue en regla. Recomendamos agendar la renovación de e.firma en las próximas 3 semanas para no frenar facturación."
   }
 };
 
 const folderTabs = document.querySelectorAll(".folder-tab");
 const sheetName = document.getElementById("sheetName");
 const sheetRegime = document.getElementById("sheetRegime");
+const sheetStamp = document.getElementById("sheetStamp");
+const sheetHealth = document.getElementById("sheetHealth");
+const sheetKpis = document.getElementById("sheetKpis");
 const sheetTable = document.getElementById("sheetTable");
 const sheetDocs = document.getElementById("sheetDocs");
 const sheetNote = document.getElementById("sheetNote");
@@ -186,6 +238,17 @@ function renderCase(key) {
 
   if (sheetName) sheetName.textContent = c.name;
   if (sheetRegime) sheetRegime.textContent = c.regime;
+  if (sheetStamp && c.stamp) sheetStamp.textContent = c.stamp;
+  if (sheetHealth && Array.isArray(c.health)) {
+    sheetHealth.innerHTML = c.health
+      .map((h) => `<div class="sheet-health-pill ${h.tone === "warn" ? "is-warn" : ""}"><span>${h.label}</span><strong><em>${h.tone === "warn" ? "▲" : "●"}</em> ${h.val}</strong></div>`)
+      .join("");
+  }
+  if (sheetKpis && Array.isArray(c.kpis)) {
+    sheetKpis.innerHTML = c.kpis
+      .map((k) => `<div class="sheet-kpi-item ${k.cls || ""}"><span>${k.label}</span><strong>${k.val}</strong><small>${k.sub}</small></div>`)
+      .join("");
+  }
   sheetTable.innerHTML = c.rows
     .map(
       (r) => `<tr class="${r.cls || ""}"><td>${r.label}</td><td>${r.val}</td></tr>`
@@ -210,6 +273,36 @@ folderTabs.forEach((tab) => {
 });
 
 renderCase("resico");
+
+/* --------------------------------------------------------------------------
+   4B. Calculadora SAT por 6° dígito numérico del RFC (#satCalc)
+   -------------------------------------------------------------------------- */
+const RFC_DEADLINES = {
+  "1-2": { title: "Día 17 + 1 día hábil", sub: "Corte SOLFICAD: Día 05 · Pre-Cierre: Día 10 · ISN Jalisco: Día 12 · Acuses: Día 15." },
+  "3-4": { title: "Día 17 + 2 días hábiles", sub: "Corte SOLFICAD: Día 05 · Pre-Cierre: Día 10 · ISN Jalisco: Día 12 · Acuses: Día 15." },
+  "5-6": { title: "Día 17 + 3 días hábiles", sub: "Corte SOLFICAD: Día 05 · Pre-Cierre: Día 10 · ISN Jalisco: Día 12 · Acuses: Día 15." },
+  "7-8": { title: "Día 17 + 4 días hábiles", sub: "Corte SOLFICAD: Día 05 · Pre-Cierre: Día 10 · ISN Jalisco: Día 12 · Acuses: Día 15." },
+  "9-0": { title: "Día 17 + 5 días hábiles", sub: "Corte SOLFICAD: Día 05 · Pre-Cierre: Día 10 · ISN Jalisco: Día 12 · Acuses: Día 15." }
+};
+
+const rfcBtns = document.querySelectorAll(".rfc-digit-btn");
+const rfcDeadlineTitle = document.getElementById("rfcDeadlineTitle");
+const rfcDeadlineSub = document.getElementById("rfcDeadlineSub");
+
+rfcBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const grp = btn.getAttribute("data-rfc-group");
+    const info = RFC_DEADLINES[grp];
+    if (!info) return;
+    rfcBtns.forEach((b) => {
+      const active = b === btn;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
+    if (rfcDeadlineTitle) rfcDeadlineTitle.textContent = info.title;
+    if (rfcDeadlineSub) rfcDeadlineSub.textContent = info.sub;
+  });
+});
 
 /* --------------------------------------------------------------------------
    5. Carta Conversacional Mad-Libs (#contacto) + Botones de #etapas
@@ -312,7 +405,7 @@ letterMailto?.addEventListener("click", async (e) => {
   if (!isMobile) {
     if (letterStatus) {
       letterStatus.classList.remove("is-warn");
-      letterStatus.innerHTML = `Abriendo Gmail con tu nota lista · <a href="${gmailUrl}" target="_blank" rel="noopener noreferrer">Abrir Gmail manualmente</a> · <a href="${mailtoUrl}">App de correo</a>`;
+      letterStatus.innerHTML = `Abriendo Gmail con tu nota lista · <a href="${escHref(gmailUrl)}" target="_blank" rel="noopener noreferrer">Abrir Gmail manualmente</a> · <a href="${mailtoUrl.replace(/"/g, "&quot;")}">App de correo</a>`;
     }
     if (contacto && !(document.getElementById("lHp")?.value)) {
       try {
@@ -333,7 +426,7 @@ letterMailto?.addEventListener("click", async (e) => {
     const win = window.open(gmailUrl, "_blank", "noopener,noreferrer");
     if (!win && letterStatus) {
       letterStatus.classList.add("is-warn");
-      letterStatus.innerHTML = `Tu navegador bloqueó la pestaña nueva · <a href="${gmailUrl}" target="_blank" rel="noopener noreferrer">Haz clic aquí para abrir Gmail</a> · <a href="${mailtoUrl}">App de correo</a>`;
+      letterStatus.innerHTML = `Tu navegador bloqueó la pestaña nueva · <a href="${escHref(gmailUrl)}" target="_blank" rel="noopener noreferrer">Haz clic aquí para abrir Gmail</a> · <a href="${mailtoUrl.replace(/"/g, "&quot;")}">App de correo</a>`;
     }
     return;
   }
@@ -380,33 +473,43 @@ letterForm?.addEventListener("submit", async (e) => {
   }
 
   let savedToCrm = false;
-  try {
-    const savePromise = sendLeadToCRM({
-      empresa,
-      contacto,
-      telefono,
-      regimen: lRegime?.value || "",
-      empleados: lEmployees?.value || "",
-      origen,
-      mensaje: text
-    }).then(() => true);
-    const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve(false), 4500));
-    savedToCrm = await Promise.race([savePromise, timeoutPromise]);
-  } catch {
-    savedToCrm = false;
-  } finally {
+  const nowMs = Date.now();
+  const inCooldown = nowMs - lastLetterSubmitAt < SUBMIT_COOLDOWN_MS;
+  if (inCooldown) {
     if (letterSubmitBtn) {
       letterSubmitBtn.disabled = false;
       letterSubmitBtn.textContent = "Enviar nota por WhatsApp · 33 2620 7908";
+    }
+  } else {
+    try {
+      const savePromise = sendLeadToCRM({
+        empresa,
+        contacto,
+        telefono,
+        regimen: lRegime?.value || "",
+        empleados: lEmployees?.value || "",
+        origen,
+        mensaje: text
+      }).then(() => true);
+      const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve(false), 4500));
+      savedToCrm = await Promise.race([savePromise, timeoutPromise]);
+      if (savedToCrm) lastLetterSubmitAt = Date.now();
+    } catch {
+      savedToCrm = false;
+    } finally {
+      if (letterSubmitBtn) {
+        letterSubmitBtn.disabled = false;
+        letterSubmitBtn.textContent = "Enviar nota por WhatsApp · 33 2620 7908";
+      }
     }
   }
 
   if (letterStatus) {
     if (savedToCrm) {
-      letterStatus.innerHTML = `✓ Nota registrada en SOLFICAD. Abriendo WhatsApp... <a href="${waUrl}" target="_blank" rel="noopener noreferrer">Abrir manualmente aquí</a>`;
+      letterStatus.innerHTML = `✓ Nota registrada en SOLFICAD. Abriendo WhatsApp... <a href="${escHref(waUrl)}" target="_blank" rel="noopener noreferrer">Abrir manualmente aquí</a>`;
     } else {
       letterStatus.classList.add("is-warn");
-      letterStatus.innerHTML = `Abriendo WhatsApp directo... <a href="${waUrl}" target="_blank" rel="noopener noreferrer">Abrir WhatsApp aquí</a>`;
+      letterStatus.innerHTML = `${inCooldown ? "Ya recibimos tu nota hace un momento. " : ""}Abriendo WhatsApp directo... <a href="${escHref(waUrl)}" target="_blank" rel="noopener noreferrer">Abrir WhatsApp aquí</a>`;
     }
   }
 
@@ -416,13 +519,19 @@ letterForm?.addEventListener("submit", async (e) => {
 updateMailtoLink();
 
 /* --------------------------------------------------------------------------
-   6. Navegación activa en Masthead
+   6. Navegación activa en Masthead + Barra de progreso de lectura
    -------------------------------------------------------------------------- */
 const mastLinks = document.querySelectorAll(".mast-link");
 const sections = Array.from(document.querySelectorAll("main section[id]"));
+const readProgress = document.getElementById("readProgress");
 
 function highlightNav() {
-  const probe = window.scrollY + Math.min(240, window.innerHeight * 0.28);
+  const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  if (readProgress) {
+    readProgress.style.width = `${Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100)).toFixed(1)}%`;
+  }
+  const probe = scrollTop + Math.min(240, window.innerHeight * 0.28);
   let activeId = "";
   sections.forEach((s) => {
     if (probe >= s.offsetTop) activeId = s.id;
@@ -602,6 +711,7 @@ const diagRegime = document.getElementById("diagRegime");
 const diagSubmitBtn = document.getElementById("diagSubmitBtn");
 const diagStatus = document.getElementById("diagStatus");
 const diagResetBtn = document.getElementById("diagResetBtn");
+const diagCopyBtn = document.getElementById("diagCopyBtn");
 const diagGoLetterBtn = document.getElementById("diagGoLetterBtn");
 
 if (diagQuizPane && diagResultPane && diagOptions) {
@@ -718,9 +828,35 @@ if (diagQuizPane && diagResultPane && diagOptions) {
     renderDiagQuestion();
   });
 
+  diagCopyBtn?.addEventListener("click", async () => {
+    const summaryText = [
+      `Diagnóstico Fiscal Express — SOLFICAD`,
+      `• Resultado: ${lastDiagSummary.level} (${lastDiagSummary.score}/12 pts)`,
+      `• Hallazgos clave:`,
+      ...lastDiagSummary.findings.map((f) => `  - ${f}`),
+      `Revisión de 15 min sin costo: https://wa.me/${WHATSAPP_NUMBER}`
+    ].join("\n");
+    try {
+      await navigator.clipboard.writeText(summaryText);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = summaryText;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    const prev = diagCopyBtn.textContent;
+    diagCopyBtn.textContent = "✓ Resultado copiado";
+    setTimeout(() => { diagCopyBtn.textContent = prev; }, 2200);
+  });
+
   diagGoLetterBtn?.addEventListener("click", () => {
     if (lStage && lastDiagSummary.recommendedStage) lStage.value = lastDiagSummary.recommendedStage;
     if (lRegime && diagRegime?.value && diagRegime.value !== "Por definir") lRegime.value = diagRegime.value;
+    if (lName && diagName?.value.trim()) lName.value = diagName.value.trim();
+    if (lBiz && diagBiz?.value.trim()) lBiz.value = diagBiz.value.trim();
+    if (lPhone && diagPhone?.value.trim()) lPhone.value = diagPhone.value.trim();
     updateMailtoLink();
     document.getElementById("contacto")?.scrollIntoView({ behavior: "smooth" });
   });
@@ -756,33 +892,43 @@ if (diagQuizPane && diagResultPane && diagOptions) {
     }
 
     let saved = false;
-    try {
-      const savePromise = sendLeadToCRM({
-        empresa,
-        contacto,
-        telefono,
-        regimen,
-        empleados: "Por confirmar",
-        origen,
-        mensaje: resumen
-      }).then(() => true);
-      const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve(false), 4500));
-      saved = await Promise.race([savePromise, timeoutPromise]);
-    } catch {
-      saved = false;
-    } finally {
+    const nowDiagMs = Date.now();
+    const diagCooldown = nowDiagMs - lastDiagSubmitAt < SUBMIT_COOLDOWN_MS;
+    if (diagCooldown) {
       if (diagSubmitBtn) {
         diagSubmitBtn.disabled = false;
         diagSubmitBtn.textContent = "Recibir revisión de 15 min con Luis Manuel →";
+      }
+    } else {
+      try {
+        const savePromise = sendLeadToCRM({
+          empresa,
+          contacto,
+          telefono,
+          regimen,
+          empleados: "Por confirmar",
+          origen,
+          mensaje: resumen
+        }).then(() => true);
+        const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve(false), 4500));
+        saved = await Promise.race([savePromise, timeoutPromise]);
+        if (saved) lastDiagSubmitAt = Date.now();
+      } catch {
+        saved = false;
+      } finally {
+        if (diagSubmitBtn) {
+          diagSubmitBtn.disabled = false;
+          diagSubmitBtn.textContent = "Recibir revisión de 15 min con Luis Manuel →";
+        }
       }
     }
 
     if (diagStatus) {
       if (saved) {
-        diagStatus.innerHTML = `✓ Diagnóstico registrado en SOLFICAD. Abriendo WhatsApp... <a href="${waUrl}" target="_blank" rel="noopener noreferrer">Abrir manualmente aquí</a>`;
+        diagStatus.innerHTML = `✓ Diagnóstico registrado en SOLFICAD. Abriendo WhatsApp... <a href="${escHref(waUrl)}" target="_blank" rel="noopener noreferrer">Abrir manualmente aquí</a>`;
       } else {
         diagStatus.classList.add("is-warn");
-        diagStatus.innerHTML = `Abriendo WhatsApp directo... <a href="${waUrl}" target="_blank" rel="noopener noreferrer">Abrir WhatsApp aquí</a>`;
+        diagStatus.innerHTML = `${diagCooldown ? "Ya registramos tu diagnóstico hace un momento. " : ""}Abriendo WhatsApp directo... <a href="${escHref(waUrl)}" target="_blank" rel="noopener noreferrer">Abrir WhatsApp aquí</a>`;
       }
     }
     openWhatsAppSafe(waUrl);
