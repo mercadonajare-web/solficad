@@ -3,9 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#102132" />
   <title>SOLFICAD — Despacho Fiscal, Administrativo y Contable | Guadalajara y Zapopan</title>
   <meta name="description" content="SOLFICAD: Desde 1988 acompañando a PyMEs en Guadalajara y Zapopan. Contabilidad en CONTPAQi Multi RFC, impuestos SAT, nómina IMSS/ISN, control administrativo y trámites empresariales en una sola mesa." />
   <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_MX" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta property="og:url" content="https://mercadonajare-web.github.io/solficad/" />
   <link rel="canonical" href="https://mercadonajare-web.github.io/solficad/" />
   <script type="application/ld+json">
@@ -28,6 +32,54 @@
     ]
   }
   </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "¿Realmente llevan el orden administrativo además de los impuestos?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sí. Además de calcular tus declaraciones, te ayudamos a ordenar facturación, seguimiento de cobranza, estructura de costos, presupuestos y flujo de efectivo para que la operación diaria coincida con tu contabilidad en CONTPAQi Multi RFC."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Por qué entregan Pre-Cierre el Día 10 si las declaraciones federales vencen el 17?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Porque en Jalisco el Impuesto Sobre Nómina (ISN) vence el día 12 y, al darte el estimado anticipado el día 10, cuentas con margen real para cuidar tu flujo de efectivo antes de pagar obligaciones estatales y federales."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Cómo cambiamos de contador sin perder historial ni frenar la operación?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Nosotros coordinamos la transición: descargamos y validamos tus XML históricos desde el SAT, revisamos declaraciones previas y Opinión de Cumplimiento (32-D), y damos de alta tu RFC en nuestra plataforma CONTPAQi Multi RFC sin interrumpir tu facturación."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿También atienden atrasos fiscales, altas, REPSE o licencias municipales?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sí. Preparamos regularizaciones de meses o ejercicios atrasados ante el SAT, y gestionamos altas ante SAT e IMSS, padrón estatal de Jalisco, registro REPSE y licencias municipales en Guadalajara y Zapopan."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Las juntas son en nuestras oficinas o en línea?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Como sea más práctico para ti: acudimos presencialmente a tus oficinas en Guadalajara y Zapopan para arranques o revisiones clave, y mantenemos el seguimiento mensual de forma ágil por WhatsApp, correo o videollamada."
+        }
+      }
+    ]
+  }
+  </script>
   <meta property="og:title" content="SOLFICAD — Soluciones Fiscales, Administrativas y Contables" />
   <meta property="og:description" content="38 años de oficio contable y trato directo para PyMEs en Guadalajara y Zapopan." />
   <meta property="og:image" content="https://mercadonajare-web.github.io/solficad/assets/logo-solficad.jpg" />
@@ -35,9 +87,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
+  <a href="#contenido" class="skip-link">Saltar al contenido</a>
 
   <!-- Franja superior de imprenta -->
   <div class="press-strip">
@@ -71,18 +124,21 @@
       </a>
 
       <nav class="mast-nav mast-nav-right" aria-label="Navegación derecha">
-        <a href="#entregable" class="mast-link">Tu Mes en Orden</a>
+        <a href="#entregable" class="mast-link">Tu Mes</a>
+        <a href="#diagnostico" class="mast-link">Diagnóstico 60s</a>
         <a href="#preguntas" class="mast-link">Dudas</a>
         <a href="#contacto" class="btn-ed btn-terracotta mast-btn">Platicar</a>
       </nav>
 
       <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileDrawer">Menú</button>
     </div>
+    <div class="read-progress" id="readProgress" aria-hidden="true"></div>
 
     <div class="mobile-drawer" id="mobileDrawer">
       <a href="#historia">Historia</a>
       <a href="#frentes">Los 4 Frentes</a>
       <a href="#etapas">Etapas</a>
+      <a href="#comparativa">¿Por qué SOLFICAD?</a>
       <a href="#entregable">Tu Mes en Orden</a>
       <a href="#diagnostico">Diagnóstico 60s</a>
       <a href="#preguntas">Dudas frecuentes</a>
@@ -90,14 +146,14 @@
     </div>
   </header>
 
-  <main>
+  <main id="contenido">
     <!-- Banda 1: Hero con retrato humano en arco y sello circular -->
     <section class="hero-editorial">
       <div class="wrap hero-spread">
         <div class="hero-portrait-stage">
           <div class="hero-circle-bg" aria-hidden="true"></div>
           <div class="hero-arch-frame">
-            <img src="assets/equipo-solficad.png" alt="Luis Manuel Mercado y Emmanuel Mercado revisando estados financieros junto a la ventana" class="hero-arch-img" />
+            <img src="assets/equipo-solficad.png" alt="Luis Manuel Mercado y Emmanuel Mercado revisando estados financieros junto a la ventana" class="hero-arch-img" fetchpriority="high" decoding="async" />
           </div>
           <div class="editorial-seal" aria-hidden="true">
             <svg class="seal-ring" viewBox="0 0 120 120">
@@ -123,7 +179,14 @@
           </p>
           <div class="hero-ed-actions">
             <a href="#contacto" class="btn-ed btn-terracotta">Platicar sobre mi empresa</a>
-            <a href="#entregable" class="link-ed">Ver cómo ordenamos tu mes →</a>
+            <a href="#diagnostico" class="link-ed">Hacer diagnóstico en 60s →</a>
+          </div>
+          <div class="hero-trust-row" aria-label="Pilares del despacho">
+            <span><strong>Desde 1988</strong> · 38 años de oficio</span>
+            <span class="diamond" aria-hidden="true">◆</span>
+            <span><strong>Trato directo</strong> padre e hijo</span>
+            <span class="diamond" aria-hidden="true">◆</span>
+            <span><strong>Pre-Cierre Día 10</strong> garantizado</span>
           </div>
         </div>
       </div>
@@ -176,7 +239,7 @@
 
         <div class="story-visual-col">
           <div class="story-photo-wrap">
-            <img src="assets/oficina-guadalajara.png" alt="Sala de juntas tranquila y luminosa de arquitectura moderna en Guadalajara" class="story-photo" />
+            <img src="assets/oficina-guadalajara.png" alt="Sala de juntas tranquila y luminosa de arquitectura moderna en Guadalajara" class="story-photo" loading="lazy" decoding="async" />
           </div>
           <div class="pull-quote-card">
             <p>“Aquí no te vende un socio y luego desaparece. Tratas siempre directo con nosotros.”</p>
@@ -412,6 +475,67 @@
       </div>
     </section>
 
+    <!-- Banda 5B: Comparativa Serena y Transición en 3 Pasos (#comparativa) -->
+    <section class="compare-band reveal" id="comparativa" aria-label="Diferencia SOLFICAD y transición ordenada">
+      <div class="wrap">
+        <div class="compare-head">
+          <span class="eyebrow-caps">Cambiar sin sobresaltos</span>
+          <h2>La diferencia se nota desde el primer mes.</h2>
+          <p>No se trata de hablar mal de nadie, sino de comparar dos formas de llevar tu empresa: apagar incendios cada día diecisiete o tener visibilidad clara a mitad de mes.</p>
+        </div>
+
+        <div class="compare-grid">
+          <article class="compare-card compare-muted">
+            <span class="compare-k">Esquema fragmentado habitual</span>
+            <h3>Cuando cada frente va por su lado</h3>
+            <ul class="compare-list">
+              <li>Te avisan cuánto pagar de impuestos el día 16 o 17, ya sin margen de caja.</li>
+              <li>Un despacho ve el SAT, alguien más factura y otro gestor atiende IMSS o licencias.</li>
+              <li>Hablas con auxiliares que cambian cada pocos meses y nadie recuerda tu operación.</li>
+              <li>Recibes archivos técnicos o PDFs que no responden si tu negocio realmente ganó.</li>
+              <li>Cambiar de contador parece complicado y terminas posponiéndolo otro año.</li>
+            </ul>
+          </article>
+
+          <article class="compare-card compare-solficad">
+            <span class="compare-k">SOLFICAD · Desde 1988</span>
+            <h3>Una sola mesa con trato de socio a socio</h3>
+            <ul class="compare-list">
+              <li><strong>Pre-Cierre Día 10</strong> con estimado anticipado antes del ISN Jalisco (día 12) y del SAT.</li>
+              <li><strong>Los 4 frentes integrados</strong>: Fiscal, CONTPAQi Multi RFC, Administración y Nómina/IMSS.</li>
+              <li><strong>Siempre directo</strong> con Luis Manuel Mercado (38 años de criterio) y Emmanuel Mercado.</li>
+              <li><strong>Reporte Ejecutivo claro</strong> en español: ingresos, utilidad estimada, semáforo 32-D y nota personal.</li>
+              <li><strong>Atención en Guadalajara y Zapopan</strong> —vamos a tu negocio— o seguimiento remoto ordenado.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="transition-strip" aria-label="Transición sin frenar tu facturación">
+          <div class="trans-step">
+            <span class="trans-num">01</span>
+            <div>
+              <strong>Revisión de 15 minutos</strong>
+              <p>Confirmamos régimen, volumen de CFDI, nómina y prioridades sin compromiso.</p>
+            </div>
+          </div>
+          <div class="trans-step">
+            <span class="trans-num">02</span>
+            <div>
+              <strong>Transición y respaldo SAT</strong>
+              <p>Descargamos tus XML históricos, revisamos 32-D y configuramos tu RFC en CONTPAQi Multi RFC.</p>
+            </div>
+          </div>
+          <div class="trans-step">
+            <span class="trans-num">03</span>
+            <div>
+              <strong>Primer Pre-Cierre Día 10</strong>
+              <p>Sin frenar ni un día tu facturación, arrancas tu ritmo mensual con carpeta digital al día.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Banda 6: Interludio Táctil de Arena Peinada -->
     <section class="manifesto-band reveal" aria-label="Filosofía de SOLFICAD">
       <div class="wrap">
@@ -458,6 +582,26 @@
               </div>
             </li>
           </ol>
+
+          <div class="rfc-calc-card" id="satCalc" aria-label="Calculadora de calendario SAT por sexto dígito del RFC">
+            <div class="rfc-calc-head">
+              <span class="cl-label">Calculadora rápida · Sin datos privados</span>
+              <span class="mono">REGLA SAT / JALISCO</span>
+            </div>
+            <h3>¿Cuándo vence realmente tu declaración federal?</h3>
+            <p class="rfc-calc-desc">Elige el <strong>6° dígito numérico de tu RFC</strong> (en Personas Morales o Físicas, el último dígito de la fecha) para ver tu fecha límite oficial:</p>
+            <div class="rfc-digit-btns" role="group" aria-label="Sexto dígito numérico del RFC">
+              <button type="button" class="rfc-digit-btn" data-rfc-group="1-2">1 o 2</button>
+              <button type="button" class="rfc-digit-btn" data-rfc-group="3-4">3 o 4</button>
+              <button type="button" class="rfc-digit-btn active" data-rfc-group="5-6" aria-pressed="true">5 o 6</button>
+              <button type="button" class="rfc-digit-btn" data-rfc-group="7-8">7 u 8</button>
+              <button type="button" class="rfc-digit-btn" data-rfc-group="9-0">9 o 0</button>
+            </div>
+            <div class="rfc-result-box" id="rfcCalcResult" aria-live="polite">
+              <strong id="rfcDeadlineTitle">Día 17 + 3 días hábiles</strong>
+              <span id="rfcDeadlineSub">Corte interno SOLFICAD: Día 05 · Pre-Cierre: Día 10 · ISN Jalisco: Día 12 · Acuses: Día 15.</span>
+            </div>
+          </div>
         </div>
 
         <div class="ledger-folder">
@@ -472,9 +616,9 @@
               <div class="sheet-letterhead">
                 <div>
                   <div class="sheet-brand">SOLFICAD</div>
-                  <span class="sheet-sub">HOJA DE PRE-CIERRE MENSUAL · GUADALAJARA, JAL.</span>
+                  <span class="sheet-sub">REPORTE EJECUTIVO · DÍA 10 · GUADALAJARA, JAL.</span>
                 </div>
-                <div class="rubber-stamp">Opinión 32-D · Positiva</div>
+                <div class="rubber-stamp" id="sheetStamp">Opinión 32-D · Positiva</div>
               </div>
 
               <div class="sheet-client">
@@ -482,17 +626,22 @@
                 <span class="mono" id="sheetRegime">RESICO · FOLIO EJ. 010</span>
               </div>
 
-              <table class="sheet-table" id="sheetTable"></table>
+              <div class="sheet-health-row" id="sheetHealth" aria-label="Semáforo fiscal de ejemplo"></div>
+              <div class="sheet-kpi-strip" id="sheetKpis"></div>
+
+              <div class="sheet-table-wrap">
+                <table class="sheet-table" id="sheetTable"></table>
+              </div>
 
               <div class="sheet-docs" id="sheetDocs"></div>
 
               <div class="contador-note">
-                <span class="note-tag">Nota del contador:</span>
+                <span class="note-tag">Nota personal de Luis Manuel Mercado:</span>
                 <p id="sheetNote"></p>
               </div>
             </article>
           </div>
-          <p class="sheet-footnote">* Cifras de ejemplo para ilustrar el formato de entrega mensual.</p>
+          <p class="sheet-footnote">* Cifras de ejemplo para ilustrar el formato del Reporte Ejecutivo Mensual.</p>
         </div>
       </div>
     </section>
@@ -569,6 +718,7 @@
 
             <div class="diag-secondary-acts">
               <button type="button" class="diag-link-btn" id="diagResetBtn">↺ Repetir diagnóstico</button>
+              <button type="button" class="diag-link-btn" id="diagCopyBtn">Copiar resultado</button>
               <button type="button" class="diag-link-btn" id="diagGoLetterBtn">Ir a carta completa ↓</button>
             </div>
           </div>
@@ -693,6 +843,14 @@
 
           <details class="faq-row">
             <summary>
+              ¿Por qué entregan Pre-Cierre el Día 10 si las declaraciones federales vencen el 17?
+              <span class="faq-sign" aria-hidden="true">+</span>
+            </summary>
+            <p>Porque en Jalisco el Impuesto Sobre Nómina (ISN) vence el día 12 y, al darte el estimado anticipado el día 10, cuentas con margen real para cuidar tu flujo de efectivo antes de pagar obligaciones estatales y federales.</p>
+          </details>
+
+          <details class="faq-row">
+            <summary>
               ¿Cómo cambiamos de contador sin perder historial ni frenar la operación?
               <span class="faq-sign" aria-hidden="true">+</span>
             </summary>
@@ -777,6 +935,6 @@
     </div>
   </dialog>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
