@@ -20,6 +20,7 @@
   --brass: #a68034;
   --brass-soft: #d6bc82;
   --paper-sheet: #fffdf9;
+  --paper: #fffdf9;
   --rule: rgba(16, 33, 50, 0.14);
   --rule-strong: rgba(16, 33, 50, 0.24);
   --font-serif: 'Cormorant Garamond', Georgia, serif;
@@ -2190,6 +2191,374 @@ html.js-anim .reveal.visible {
 }
 
 /* ==========================================================================
+   V6: Accesibilidad, Barra de Progreso, Trust Row, Comparativa, Reporte
+       Ejecutivo Interactivo y Calculadora SAT (6° dígito RFC)
+   ========================================================================== */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 999;
+  background: var(--ink);
+  color: #fffdf9;
+  padding: 0.7rem 1.2rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.skip-link:focus { left: 12px; top: 12px; border-radius: 4px; outline: 2px solid var(--brass-soft); }
+
+:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+.read-progress {
+  height: 2px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--brass), var(--terracotta));
+  transition: width 0.08s linear;
+}
+
+.hero-trust-row {
+  margin-top: 1.75rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.9rem;
+  font-size: 0.81rem;
+  color: var(--muted);
+}
+.hero-trust-row strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* Banda Comparativa Serena + Transición en 3 Pasos */
+.compare-band {
+  padding: 5.6rem 0;
+  background: var(--alabaster);
+  border-top: 1px solid var(--rule);
+}
+.compare-head {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto 3.2rem;
+}
+.compare-head .eyebrow-caps { margin-bottom: 0.65rem; }
+.compare-head h2 {
+  font-size: clamp(2.15rem, 3.4vw, 3rem);
+  margin-bottom: 0.85rem;
+}
+.compare-head p {
+  font-size: 0.98rem;
+  color: var(--muted);
+}
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.6rem;
+  margin-bottom: 2.2rem;
+}
+.compare-card {
+  padding: 2.3rem 2.2rem;
+  border-radius: 6px;
+  border: 1px solid var(--rule-strong);
+}
+.compare-muted {
+  background: var(--sand);
+  border-top: 3px solid rgba(16, 33, 50, 0.25);
+}
+.compare-solficad {
+  background: var(--paper-sheet);
+  border-top: 3px solid var(--ink);
+  box-shadow: 0 22px 46px -22px rgba(16, 33, 50, 0.2);
+}
+.compare-k {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+.compare-muted .compare-k { color: var(--muted); }
+.compare-solficad .compare-k { color: var(--agave-deep); }
+.compare-card h3 {
+  font-size: 1.7rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--rule);
+}
+.compare-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.82rem;
+}
+.compare-list li {
+  position: relative;
+  display: block;
+  padding-left: 1.35rem;
+  font-size: 0.92rem;
+  line-height: 1.52;
+  color: var(--body);
+}
+.compare-muted .compare-list li::before {
+  content: "×";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #9e6b58;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+.compare-solficad .compare-list li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--agave-deep);
+  font-weight: 700;
+  line-height: 1.45;
+}
+.compare-solficad .compare-list strong {
+  color: var(--ink);
+}
+
+.transition-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.4rem;
+  background: var(--paper-sheet);
+  border: 1px solid var(--rule-strong);
+  border-left: 3px solid var(--terracotta);
+  border-radius: 6px;
+  padding: 1.7rem 2rem;
+  box-shadow: 0 14px 34px -20px rgba(16, 33, 50, 0.16);
+}
+.trans-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.95rem;
+  padding-right: 1rem;
+  border-right: 1px solid var(--rule);
+}
+.trans-step:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+.trans-num {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--brass);
+  flex-shrink: 0;
+}
+.trans-step strong {
+  display: block;
+  font-size: 0.92rem;
+  color: var(--ink);
+  margin-bottom: 0.2rem;
+}
+.trans-step p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* Calculadora de Calendario SAT (6° dígito RFC) */
+.rfc-calc-card {
+  margin-top: 1.75rem;
+  background: var(--paper-sheet);
+  border: 1px solid var(--rule-strong);
+  border-top: 3px solid var(--brass);
+  border-radius: 6px;
+  padding: 1.25rem 1.35rem;
+  box-shadow: 0 14px 28px -20px rgba(16, 33, 50, 0.18);
+}
+.rfc-calc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.45rem;
+}
+.rfc-calc-head .mono { color: var(--muted); font-size: 0.64rem; }
+.rfc-calc-card h3 {
+  font-size: 1.32rem;
+  margin-bottom: 0.35rem;
+}
+.rfc-calc-desc {
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: var(--muted);
+  margin-bottom: 0.85rem;
+}
+.rfc-digit-btns {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.38rem;
+  margin-bottom: 0.85rem;
+}
+.rfc-digit-btn {
+  background: var(--alabaster);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.46rem 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.rfc-digit-btn:hover { border-color: var(--ink); background: var(--sand); }
+.rfc-digit-btn.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--brass-soft);
+}
+.rfc-result-box {
+  background: var(--ink);
+  color: #fffdf9;
+  border-left: 3px solid var(--brass-soft);
+  border-radius: 4px;
+  padding: 0.72rem 0.9rem;
+  display: grid;
+  gap: 0.22rem;
+}
+.rfc-result-box strong {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--brass-soft);
+}
+.rfc-result-box span {
+  font-size: 0.75rem;
+  color: #d6e0ea;
+  line-height: 1.4;
+}
+
+/* Reporte Ejecutivo Boutique dentro de #entregable */
+.sheet-health-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.45rem;
+  margin-bottom: 0.85rem;
+}
+.sheet-health-pill {
+  background: var(--alabaster);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--agave);
+  border-radius: 4px;
+  padding: 0.42rem 0.5rem;
+  display: grid;
+  gap: 1px;
+}
+.sheet-health-pill.is-warn {
+  background: #fdf8eb;
+  border-top-color: #b47b21;
+}
+.sheet-health-pill span {
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sheet-health-pill strong {
+  font-size: 0.69rem;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.sheet-health-pill em {
+  font-style: normal;
+  color: var(--agave-deep);
+  margin-right: 2px;
+}
+.sheet-health-pill.is-warn em { color: #b45309; }
+
+.sheet-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+}
+.sheet-kpi-item {
+  background: var(--alabaster);
+  border: 1px solid var(--rule-strong);
+  border-top: 2px solid var(--brass);
+  border-radius: 4px;
+  padding: 0.55rem 0.65rem;
+  display: grid;
+  gap: 1px;
+}
+.sheet-kpi-item span {
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sheet-kpi-item strong {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+.sheet-kpi-item small {
+  font-size: 0.64rem;
+  color: var(--muted);
+}
+.sheet-kpi-item.is-sage { border-top-color: var(--agave); background: #f3f8f5; }
+.sheet-kpi-item.is-ink {
+  background: var(--ink);
+  border-color: var(--ink);
+  border-top-color: var(--brass-soft);
+}
+.sheet-kpi-item.is-ink span { color: rgba(250, 247, 242, 0.72); }
+.sheet-kpi-item.is-ink strong { color: var(--brass-soft); }
+.sheet-kpi-item.is-ink small { color: rgba(250, 247, 242, 0.78); }
+
+.entregable-layout > *,
+.compare-grid > *,
+.transition-strip > *,
+.diag-spread > *,
+.contacto-spread > *,
+.hero-spread > *,
+.ledger-folder,
+.paper-stack,
+.ledger-sheet,
+.folder-tabs,
+.rfc-calc-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sheet-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seal-ring { animation: none; }
+  html { scroll-behavior: auto; }
+  html.js-anim .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+@media print {
+  .press-strip, .masthead, .wa-float, .read-progress { display: none !important; }
+  body::before { display: none !important; }
+}
+
+/* ==========================================================================
    Responsive
    ========================================================================== */
 @media (max-width: 1020px) {
@@ -2218,12 +2587,26 @@ html.js-anim .reveal.visible {
   .diag-spread,
   .contacto-spread,
   .faq-spread {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2.4rem;
   }
 
-  .diag-lead-grid {
+  .diag-lead-grid,
+  .compare-grid,
+  .transition-strip {
     grid-template-columns: 1fr;
+  }
+
+  .trans-step {
+    border-right: none;
+    border-bottom: 1px solid var(--rule);
+    padding-right: 0;
+    padding-bottom: 1rem;
+  }
+
+  .trans-step:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
   }
 
   .stair-1,
@@ -2319,6 +2702,38 @@ html.js-anim .reveal.visible {
     white-space: nowrap;
     font-size: 0.7rem;
     padding: 0.48rem 0.75rem;
+  }
+
+  .ledger-sheet {
+    overflow-x: hidden;
+  }
+
+  .paper-stack::before {
+    inset: 4px -2px -6px 4px;
+    transform: rotate(-0.6deg);
+  }
+
+  .sheet-table td {
+    font-size: 0.78rem;
+    padding: 0.56rem 0.2rem;
+    vertical-align: top;
+  }
+
+  .sheet-table td:last-child {
+    padding-left: 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .sheet-health-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sheet-kpi-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .rfc-digit-btns {
+    grid-template-columns: repeat(3, 1fr);
   }
 
   .letter-prose {
