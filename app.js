@@ -28,8 +28,10 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "795255332175",
   appId: "1:795255332175:web:520cd988124059ac02b93a"
 };
+const APP_CHECK_SITE_KEY = "6LdwuVYuAAAAAKJxx4IWJuoQ4oF3lITK-5xm3SCD";
 
 let fsClientPromise = null;
+let appCheckReady = false;
 
 function detectLeadOrigin() {
   try {
@@ -47,9 +49,24 @@ async function getFirestoreIntake() {
   if (!fsClientPromise) {
     fsClientPromise = Promise.all([
       import(`https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/firebase-app.js`),
-      import(`https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/firebase-firestore.js`)
-    ]).then(([appMod, fsMod]) => {
+      import(`https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/firebase-firestore.js`),
+      import(`https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/firebase-app-check.js`).catch(() => null)
+    ]).then(([appMod, fsMod, appCheckMod]) => {
       const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(FIREBASE_CONFIG);
+      if (
+        appCheckMod &&
+        !appCheckReady &&
+        APP_CHECK_SITE_KEY &&
+        (location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(location.hostname))
+      ) {
+        try {
+          appCheckMod.initializeAppCheck(app, {
+            provider: new appCheckMod.ReCaptchaEnterpriseProvider(APP_CHECK_SITE_KEY),
+            isTokenAutoRefreshEnabled: true
+          });
+          appCheckReady = true;
+        } catch {}
+      }
       return { db: fsMod.getFirestore(app), fsMod };
     });
   }
@@ -491,7 +508,7 @@ letterForm?.addEventListener("submit", async (e) => {
         origen,
         mensaje: text
       }).then(() => true);
-      const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve(false), 4500));
+      const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve(false), 6000));
       savedToCrm = await Promise.race([savePromise, timeoutPromise]);
       if (savedToCrm) lastLetterSubmitAt = Date.now();
     } catch {
@@ -910,7 +927,7 @@ if (diagQuizPane && diagResultPane && diagOptions) {
           origen,
           mensaje: resumen
         }).then(() => true);
-        const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve(false), 4500));
+        const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve(false), 6000));
         saved = await Promise.race([savePromise, timeoutPromise]);
         if (saved) lastDiagSubmitAt = Date.now();
       } catch {
