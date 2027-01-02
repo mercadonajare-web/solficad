@@ -2754,3 +2754,5 @@ html.js-anim .reveal.visible {
     padding: 0.85rem;
   }
 }
+
+.grecaptcha-badge { bottom: 76px !important; z-index: 40 !important; }
